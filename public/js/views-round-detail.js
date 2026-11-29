@@ -686,14 +686,14 @@ async function showGameDetail(rid, gameId) {
       if (moreBody.querySelector('.link-out, .game-info__body')) factsHost.appendChild(more);
     };
     const renderInfo = () => {
-      // The round's measured playing times (#1874), read by a game set to
-      // „aus euren Sessions" and by „Übernehmen", which switches it on.
-      const durations = roundDurations(round.sessions);
+      // „Bei euch" (#1770) informs whatever the setting; the playing time the
+      // page goes by is the round's (#1876 — the median only while the round
+      // has „Spieldauer aus euren Sessions" on).
+      const playtimes = roundPlaytimeIndex(round);
       factsNode = swap(factsNode, gameGlanceFacts(game, {
-        editPlaytime, offerEmpty: !sparse && !game.wish, own: durations.get(game.id) || null, durations,
-        onAdoptOwn: () => updateGame({ playtimeFromSessions: true }),
+        editPlaytime, offerEmpty: !sparse && !game.wish, own: roundGameDuration(round.sessions, game.id), playtimes,
       }));
-      restNode = swap(restNode, gameInfoRest(game, durations));
+      restNode = swap(restNode, gameInfoRest(game, playtimes));
       ensureMore();
     };
     renderInfo();

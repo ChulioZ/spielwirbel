@@ -846,6 +846,7 @@ module.exports = function repoContract(repo) {
       tags: [{ id: 't1', name: 'Familie', icon: 'users' }],
       savedFilters: [{ id: 'f1', name: 'Schnell', tagIds: ['t1'], memberIds: ['m1'] }],
       drawBoost: true,
+      measuredPlaytime: true,
       sessions: [
         { id: 's1', createdAt: '2026-02-01T19:00:00.000Z', memberIds: ['m1', 'm2'], gameIds: ['g1'], chosenGameId: 'g1',
           votes: { m1: { g1: { rating: 5 } } }, finished: true, finishedAt: '2026-02-01T21:00:00.000Z', winnerIds: ['m2'], scores: { m1: 3, m2: 9 } },
@@ -862,6 +863,7 @@ module.exports = function repoContract(repo) {
     assert.equal(round.name, 'Aus dem Export');
     assert.equal(round.importedFrom, undefined, 'the provenance is never in a snapshot');
     assert.equal(round.drawBoost, true);
+    assert.equal(round.measuredPlaytime, true, 'the playing-time setting is written too (#1876)');
     assert.deepEqual(round.members.map((m) => m.name), ['Ann', 'Ben']);
     assert.ok(round.members.every((m) => !('userId' in m)));
     assert.equal(round.sessions.length, 1, 'the open session is not written');
@@ -2931,6 +2933,27 @@ module.exports = function repoContract(repo) {
     assert.equal(await repo.setDrawBoost(T, 'missing', true), null);
     assert.equal(await repo.setDrawBoost(OTHER, round.id, true), null, 'another tenant cannot switch it');
     assert.equal('drawBoost' in await repo.getRound(T, round.id), false);
+  });
+
+  test('setMeasuredPlaytime: off by default, present only while on, tenant-scoped (#1876)', async () => {
+    const round = await freshRound();
+    assert.equal('measuredPlaytime' in round, false);
+    assert.equal('measuredPlaytime' in await repo.getRoundMeta(T, round.id), false);
+
+    assert.deepEqual(await repo.setMeasuredPlaytime(T, round.id, true), { measuredPlaytime: true });
+    assert.equal((await repo.getRound(T, round.id)).measuredPlaytime, true);
+    assert.equal((await repo.getRoundMeta(T, round.id)).measuredPlaytime, true);
+    // The home list reads rounds too; the key must arrive with the round there.
+    assert.equal((await repo.listRounds(T)).find((r) => r.id === round.id).measuredPlaytime, true);
+
+    // Switched back off reads exactly like never set, in both backends.
+    assert.deepEqual(await repo.setMeasuredPlaytime(T, round.id, false), { measuredPlaytime: false });
+    assert.equal('measuredPlaytime' in await repo.getRound(T, round.id), false);
+    assert.equal('measuredPlaytime' in await repo.getRoundMeta(T, round.id), false);
+
+    assert.equal(await repo.setMeasuredPlaytime(T, 'missing', true), null);
+    assert.equal(await repo.setMeasuredPlaytime(OTHER, round.id, true), null, 'another tenant cannot switch it');
+    assert.equal('measuredPlaytime' in await repo.getRound(T, round.id), false);
   });
 
   test('setChallenge: absent until set, round-trips, empties delete, tenant-scoped (#1779)', async () => {
@@ -6626,7 +6649,7 @@ module.exports = function repoContract(repo) {
       'roundsWithChat', 'roundsWithChallenge', 'roundsWithActiveChallenge', 'roundsWithDrawBoost',
       'roundsWithInviteLink', 'sessionsWithComment', 'sessionsWithVerdicts', 'accountsWithPriceWatch',
       'gamesWithPurchasePrice', 'gamesLent', 'gamesWithScoreCategories', 'gamesWithPlaytimeOverride',
-      'gamesWithPlaytimeFromSessions',
+      'roundsWithMeasuredPlaytime',
       'accountsWithPasskey',
       'sessionsImported', 'sessionsImportedBgStats',
       'sessionsWithPoints', 'sessionsWithAutoma',
@@ -6647,18 +6670,16 @@ module.exports = function repoContract(repo) {
       // links (fresh seat + one seat), so the round must count once.
       await repo.setChallenge(tn, r.id, { challenge: CHALLENGE, history: [ENDED] });
       await repo.setDrawBoost(tn, r.id, true);
+      await repo.setMeasuredPlaytime(tn, r.id, true);
       await repo.createRoundInviteLink({ roundId: r.id, ownerTenantId: tn });
       await repo.createRoundInviteLink({ roundId: r.id, ownerTenantId: tn, memberId: r.members[0].id });
 
-      // An ordinary linked game that uses none of the Spiele features…
-      const linked = await repo.createGame(tn, r.id, gameFields({
+      // An ordinary linked game that uses none of the Spiele features.
+      await repo.createGame(tn, r.id, gameFields({
         title: 'Verknüpft',
         image: 'https://cf.geekdo-images.test/x.jpg',
         source: { provider: 'bgg', externalId: '13' },
       }));
-      // …except „aus euren Sessions" (#1874), which excludes the override the
-      // „Eigen" game below carries, so it sits on a game of its own.
-      await repo.updateGame(tn, r.id, linked.id, { playtimeFromSessions: true });
       // The four Spiele features (#1803), all on ONE game.
       const own = await repo.createGame(tn, r.id, gameFields({ title: 'Eigen', image: '/uploads/a.webp' }));
       await repo.updateGame(tn, r.id, own.id, {
@@ -6712,7 +6733,7 @@ module.exports = function repoContract(repo) {
     });
 
     await t.test('the Spiele figures count presence only — not cleared, not BGG categories, not demos (#1803)', async () => {
-      const KEYS = ['gamesWithPurchasePrice', 'gamesLent', 'gamesWithScoreCategories', 'gamesWithPlaytimeOverride', 'gamesWithPlaytimeFromSessions'];
+      const KEYS = ['gamesWithPurchasePrice', 'gamesLent', 'gamesWithScoreCategories', 'gamesWithPlaytimeOverride'];
       const mid = await repo.instanceMetrics();
       const tn = `sp-${Math.random().toString(16).slice(2)}`;
       const r = await repo.createRound(tn, { name: 'Spiele', members: ['Ann'] });
@@ -6733,11 +6754,6 @@ module.exports = function repoContract(repo) {
         playtimeOverride: { min: 20, max: 30 },
       });
       await repo.updateGame(tn, r.id, cleared.id, { purchasePrice: null, scoreCategories: [], playtimeOverride: null });
-      // „Aus euren Sessions" on and off again (#1874) — the clear is absence too.
-      await repo.updateGame(tn, r.id, cleared.id, { playtimeFromSessions: true });
-      await repo.updateGame(tn, r.id, cleared.id, { playtimeFromSessions: null });
-      const reread = (await repo.getRound(tn, r.id)).games.find((g) => g.id === cleared.id);
-      assert.equal('playtimeFromSessions' in reread, false, 'a cleared flag is absence, never a stored null');
       await repo.setGameLoan(tn, r.id, cleared.id, { to: 'Bo', since: '2026-11-01' });
       await repo.setGameLoan(tn, r.id, cleared.id, null);
 
@@ -6749,10 +6765,6 @@ module.exports = function repoContract(repo) {
         playtimeOverride: { min: 45, max: 60 },
       });
       await repo.setGameLoan(tn, r.id, used.id, { to: 'Kim', since: '2026-11-02' });
-      // „Aus euren Sessions" (#1874) on a game of its own: it excludes the
-      // override above in every real request (the route drops one).
-      const measured = await repo.createGame(tn, r.id, gameFields({ title: 'Gemessen' }));
-      await repo.updateGame(tn, r.id, measured.id, { playtimeFromSessions: true });
 
       // A DEMO tenant's game using all four must not count.
       const dt = `demo-${tn}`;
@@ -6764,14 +6776,12 @@ module.exports = function repoContract(repo) {
         playtimeOverride: { min: 45, max: 60 },
       });
       await repo.setGameLoan(dt, dr.id, demo.id, { to: 'Kim', since: '2026-11-02' });
-      const demoMeasured = await repo.createGame(dt, dr.id, gameFields({ title: 'Demo gemessen' }));
-      await repo.updateGame(dt, dr.id, demoMeasured.id, { playtimeFromSessions: true });
 
       const m = await repo.instanceMetrics();
       for (const key of KEYS) {
         assert.equal(m.adoption[key] - mid.adoption[key], 1, `${key} counted ${m.adoption[key] - mid.adoption[key]}, not 1`);
       }
-      assert.equal(m.adoption.gamesTotal - mid.adoption.gamesTotal, 4, 'the denominator holds all four real games');
+      assert.equal(m.adoption.gamesTotal - mid.adoption.gamesTotal, 3, 'the denominator holds all three real games');
     });
 
     await t.test('an imported session counts under its own source, and in the total (#1665)', async () => {
@@ -6934,6 +6944,8 @@ module.exports = function repoContract(repo) {
       await repo.setChallenge(tn, r.id, { challenge: null, history: [] });
       await repo.setDrawBoost(tn, r.id, true);
       await repo.setDrawBoost(tn, r.id, false);
+      await repo.setMeasuredPlaytime(tn, r.id, true);
+      await repo.setMeasuredPlaytime(tn, r.id, false);
       const played = await repo.createSession(tn, r.id, {
         gameIds: [g.id], votes: {}, createdAt: daysAgo(1), finished: true, chosenGameId: g.id,
       });
@@ -6958,6 +6970,7 @@ module.exports = function repoContract(repo) {
       const g = await repo.createGame(tn, r.id, gameFields({ title: 'Demo' }));
       await repo.setChallenge(tn, r.id, { challenge: CHALLENGE, history: [ENDED] });
       await repo.setDrawBoost(tn, r.id, true);
+      await repo.setMeasuredPlaytime(tn, r.id, true);
       await repo.createRoundInviteLink({ roundId: r.id, ownerTenantId: tn });
       const session = await repo.createSession(tn, r.id, {
         gameIds: [g.id], votes: {}, createdAt: daysAgo(1), finished: true, chosenGameId: g.id,
@@ -6972,7 +6985,7 @@ module.exports = function repoContract(repo) {
 
       const m = await repo.instanceMetrics();
       for (const key of ['roundsWithChat', 'roundsWithChallenge', 'roundsWithActiveChallenge',
-        'roundsWithDrawBoost', 'roundsWithInviteLink', 'sessionsWithComment', 'sessionsWithVerdicts',
+        'roundsWithDrawBoost', 'roundsWithMeasuredPlaytime', 'roundsWithInviteLink', 'sessionsWithComment', 'sessionsWithVerdicts',
         'accountsWithPriceWatch', 'roundsTotal', 'sessionsTotal', 'accountsTotal']) {
         assert.equal(m.adoption[key], mid.adoption[key], `${key} counted a demo row`);
       }
@@ -7139,6 +7152,7 @@ module.exports = function repoContract(repo) {
       const r = await repo.createRound(tn, { name: 'Ausgenommen', members: ['Ann'] });
       await repo.setChallenge(tn, r.id, { challenge: CHALLENGE, history: [] });
       await repo.setDrawBoost(tn, r.id, true);
+      await repo.setMeasuredPlaytime(tn, r.id, true);
       await repo.createRoundInviteLink({ roundId: r.id, ownerTenantId: tn });
       const eins = await repo.createGame(tn, r.id, gameFields({ title: 'Eins', image: '/uploads/e.webp' }));
       await repo.updateGame(tn, r.id, eins.id, { purchasePrice: { amount: 1999, currency: 'EUR' } });
@@ -7174,6 +7188,7 @@ module.exports = function repoContract(repo) {
       for (const key of ['roundsTotal', 'gamesTotal', 'sessionsTotal', 'accountsTotal',
         'accountsVerified',
         'roundsWithChat', 'roundsWithChallenge', 'roundsWithActiveChallenge', 'roundsWithDrawBoost',
+        'roundsWithMeasuredPlaytime',
         'roundsWithInviteLink', 'sessionsWithComment', 'sessionsWithVerdicts', 'accountsWithPriceWatch',
         'gamesWithPurchasePrice', 'accountsWithBgStats',
         'sessionsWithPoints', 'sessionsWithAutoma']) {

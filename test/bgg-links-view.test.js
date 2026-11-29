@@ -132,7 +132,7 @@ test('game detail: categories, mechanics and designers link to BGG once the ids 
   t.after(() => dom.close());
   const api = linkApi(IDS);
   dom.set('api', api.fn);
-  const body = dom.call('gameInfoRest', linkedGame);
+  const body = dom.call('gameInfoRest', linkedGame, null);
   dom.document.body.appendChild(body);
   // Plain first — the same text as before the feature, never waiting on the lookup.
   assert.equal(body.querySelectorAll('a').length, 0);
@@ -157,7 +157,7 @@ test('game detail: a row none of whose names resolved is left exactly as it was'
   const dom = loadApp({ locale: 'de' });
   t.after(() => dom.close());
   dom.set('api', linkApi({}).fn);
-  const body = dom.call('gameInfoRest', linkedGame);
+  const body = dom.call('gameInfoRest', linkedGame, null);
   const before = body.innerHTML;
   await flush();
   assert.equal(body.innerHTML, before);
@@ -168,7 +168,7 @@ test('the vote sheet stays UNLINKED and asks for nothing — a vote never leads 
   t.after(() => dom.close());
   const api = linkApi(IDS);
   dom.set('api', api.fn);
-  const body = dom.call('gameInfoBody', linkedGame);
+  const body = dom.call('gameInfoBody', linkedGame, { playtimes: null });
   dom.document.body.appendChild(body);
   await flush();
   assert.ok(body.textContent.includes('Economic'), 'the sheet does list the names');

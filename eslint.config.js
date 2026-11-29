@@ -554,6 +554,8 @@ const frontendGlobals = {
   renderSaveFilterAction: 'readonly', renderSavedFiltersSection: 'readonly',
   // draw-boost-setting.js (#1777, #1830) — the Einstellungen toggle and the boost hint
   renderDrawBoostSection: 'readonly', voteBoostNote: 'readonly',
+  // measured-playtime-setting.js (#1876) — „Spieldauer aus euren Sessions"
+  renderMeasuredPlaytimeSection: 'readonly',
   OFF_SHELF_LISTS: 'readonly', offShelfListOf: 'readonly',
   showTags: 'readonly', showTransferGames: 'readonly',
   // round-export.js (#1702) — the round settings' data export.
@@ -665,7 +667,7 @@ const frontendGlobals = {
   // route and both repo backends).
   DURATION_MIN: 'readonly', DURATION_MAX: 'readonly', DURATION_TIMER_FLOOR: 'readonly', DURATION_MEDIAN_MIN_SESSIONS: 'readonly',
   isValidDuration: 'readonly', elapsedMinutes: 'readonly', settlePlayDuration: 'readonly', roundGameDuration: 'readonly',
-  roundDurations: 'readonly', offersMeasuredPlaytime: 'readonly',
+  roundDurations: 'readonly', roundPlaytimeIndex: 'readonly',
   sessionsPlayTime: 'readonly', longestSession: 'readonly', fmtPlayHours: 'readonly',
   // session-playtime.js (#1770): the band's timer and record lines, the sheet.
   fmtPlayMinutes: 'readonly', syncPlayClock: 'readonly', playTimerNote: 'readonly', playDurationNote: 'readonly',

@@ -119,7 +119,7 @@ test('a stored description renders nowhere — not in the detail section, not in
   assert.doesNotMatch(page.textContent, /Aufbauspiel/, 'the description text leaked onto the page');
   assert.equal(page.querySelector('.game-info__more'), null, 'the show-more toggle survived');
 
-  const btn = dom.call('gameInfoButton', round.games[0]);
+  const btn = dom.call('gameInfoButton', round.games[0], null);
   assert.ok(btn, 'the ⓘ affordance still renders for a game with weight');
   dom.document.body.appendChild(btn);
   btn.click();
@@ -188,9 +188,9 @@ test('a backfill that finds nothing leaves the page without the section', async 
 
 test('gameInfoButton renders only when there is something to show, and opens the sheet', async (t_) => {
   const { dom } = bootApp(t_);
-  assert.equal(dom.call('gameInfoButton', { id: 'x', title: 'Leer' }), null);
+  assert.equal(dom.call('gameInfoButton', { id: 'x', title: 'Leer' }, null), null);
 
-  const btn = dom.call('gameInfoButton', { id: 'g', title: 'Catan', weight: 2.3 });
+  const btn = dom.call('gameInfoButton', { id: 'g', title: 'Catan', weight: 2.3 }, null);
   assert.ok(btn, 'a game with info gets the affordance');
   assert.match(btn.getAttribute('aria-label'), /Catan/);
   dom.document.body.appendChild(btn);
@@ -245,7 +245,7 @@ test('the vote sheet shows the same metadata but NEVER the rating', async (t_) =
    * passed `{ rating: false }` itself could never see
    * (.claude/rules/break-the-code-on-purpose.md). */
   const { dom } = bootApp(t_);
-  const btn = dom.call('gameInfoButton', RICH);
+  const btn = dom.call('gameInfoButton', RICH, null);
   dom.document.body.appendChild(btn);
   btn.click();
   const sheet = dom.document.querySelector('.sheet-backdrop .sheet');
@@ -268,18 +268,18 @@ test('a game whose only provider fact is a rating gets no ⓘ, but does get a de
    * something to say. */
   const { dom } = bootApp(t_);
   const ratingOnly = { id: 'g', title: 'Nur Wertung', rating: 8.1 };
-  assert.equal(dom.call('gameInfoButton', ratingOnly), null);
-  const body = dom.call('gameInfoRest', ratingOnly);
+  assert.equal(dom.call('gameInfoButton', ratingOnly, null), null);
+  const body = dom.call('gameInfoRest', ratingOnly, null);
   assert.ok(body, 'the disclosure body was dropped for a game whose one fact belongs in it');
   assert.ok(factOf(body, t('gameInfo.rating')), 'the detail section dropped the one fact it had');
   // The rating is a reference detail, not a glance fact: it must not turn up on
   // the card, where the vote-anchoring argument #724 made would apply again.
-  assert.equal(dom.call('gameGlanceFacts', ratingOnly), null, 'the rating reached the card');
+  assert.equal(dom.call('gameGlanceFacts', ratingOnly, { playtimes: null }), null, 'the rating reached the card');
 });
 
 test('one known playtime bound reads as a single number, not a half-open range', async (t_) => {
   const { dom } = bootApp(t_);
-  const value = (game) => pillValue(dom.call('gameGlanceFacts', game), t('gameInfo.playtime'));
+  const value = (game) => pillValue(dom.call('gameGlanceFacts', game, { playtimes: null }), t('gameInfo.playtime'));
   assert.equal(value({ id: 'a', title: 'A', minPlaytime: 90, maxPlaytime: 90 }), '90 Min.',
     'equal bounds are one number, not "90–90"');
   assert.equal(value({ id: 'b', title: 'B', minPlaytime: 45, maxPlaytime: null }), '45 Min.');
@@ -361,9 +361,9 @@ test('a game credited to NOBODY gets no designer row and no ⓘ of its own (#150
    * be an empty sheet. */
   const { dom } = bootApp(t_);
   const uncredited = { id: 'g', title: 'Werwolf', designers: ['(Uncredited)'] };
-  assert.equal(dom.call('gameInfoButton', uncredited), null, 'the sentinel alone grew an ⓘ');
-  assert.equal(dom.call('gameInfoRest', uncredited), null);
-  const body = dom.call('gameInfoRest', { ...uncredited, rating: 6.2 });
+  assert.equal(dom.call('gameInfoButton', uncredited, null), null, 'the sentinel alone grew an ⓘ');
+  assert.equal(dom.call('gameInfoRest', uncredited, null), null);
+  const body = dom.call('gameInfoRest', { ...uncredited, rating: 6.2 }, null);
   assert.equal(factOf(body, t('gameInfo.designers')), undefined, 'the sentinel rendered as a designer');
 });
 

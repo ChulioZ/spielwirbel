@@ -17,8 +17,8 @@ const {
   fitsPlayerCount,
   requiredExpansions,
   expansionAddedCounts,
-  fitsMetadataFilters,
-  metadataFilterOptions,
+  fitsMetadataFilters: fitsMetadataFiltersWith,
+  metadataFilterOptions: metadataFilterOptionsWith,
   hasMetadataFilterOptions,
   normalizeMetadataFilters,
   countMetadataFilters,
@@ -26,6 +26,12 @@ const {
   WEIGHT_CHOICES,
 } = require('../public/js/draw-pool');
 const { drawPool } = require('../lib/draw');
+
+// Every spec here is about a round with „Spieldauer aus euren Sessions" OFF —
+// the explicit `null` index (#1876). The measured half lives in
+// test/measured-playtime.test.js; the readers THROW without the argument.
+const fitsMetadataFilters = (g, f, playtimes = null) => fitsMetadataFiltersWith(g, f, playtimes);
+const metadataFilterOptions = (games, playtimes = null) => metadataFilterOptionsWith(games, playtimes);
 
 // The canonical "nothing is filtered" shape, minted the way the app mints it.
 const NO_FILTERS = normalizeMetadataFilters(null, {});

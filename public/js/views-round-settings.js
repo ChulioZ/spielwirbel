@@ -67,6 +67,8 @@ async function showRoundSettings(rid) {
   app.appendChild(renderSavedFiltersSection(round));
   // The opt-in draw boost (#1777) — draw-boost-setting.js.
   app.appendChild(renderDrawBoostSection(round));
+  // „Spieldauer aus euren Sessions" (#1876) — measured-playtime-setting.js.
+  app.appendChild(renderMeasuredPlaytimeSection(round));
 
   // --- The two sheet actions. The gate asks the shared capability table (#137)
   // rather than testing `shared`, so a grantee is never offered an action the
