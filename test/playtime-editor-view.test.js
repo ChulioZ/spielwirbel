@@ -159,11 +159,11 @@ test('playtimeOverrideFrom: one figure fills both bounds, and bad input names it
 test('every surface formatting a playing time — vote card, ⓘ sheet, Regal — shows the round\'s', (t_) => {
   const { dom } = bootApp(t_);
   const g = '{ minPlaytime: 60, maxPlaytime: 90, playtimeOverride: { min: 120, max: 150 } }';
-  assert.equal(dom.run(`playtimeText(${g})`), '120–150 Min.');
+  assert.equal(dom.run(`playtimeText(${g}, null)`), '120–150 Min.');
   // The ⓘ sheet's body (also the vote card's) states the same figure.
-  const body = dom.run(`gameInfoBody(${g})`);
+  const body = dom.run(`gameInfoBody(${g}, { playtimes: null })`);
   assert.match(body.textContent, /120–150 Min\./);
   assert.doesNotMatch(body.textContent, /60–90/);
   // A game timed only by the round counts as having something to show.
-  assert.equal(dom.run('hasGameInfo({ playtimeOverride: { min: 40, max: 40 } })'), true);
+  assert.equal(dom.run('hasGameInfo({ playtimeOverride: { min: 40, max: 40 } }, { playtimes: null })'), true);
 });

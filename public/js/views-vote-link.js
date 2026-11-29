@@ -333,7 +333,8 @@ function renderVoteLinkCards(token, ballot, person) {
     // Note this surface never calls wantsGameInfo(): the provider-info route is
     // auth-gated and a link voter has no account, so the ballot is the only
     // source. That is why widening the field set costs nothing here.
-    const infoBtn = gameInfoButton(game);
+    // `null`: the server already resolved the round's playing time (#1876).
+    const infoBtn = gameInfoButton(game, null);
     if (infoBtn) card.querySelector('.vote__title').append(' ', infoBtn);
 
     // Identical to the wizard's scale, down to the aria-pressed state and the

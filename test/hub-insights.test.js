@@ -32,9 +32,11 @@ const deps = {
   dayIndexOf,
   monthsBetween,
   neutralScore: PRIOR_DEFAULT,
-  filterOptions: metadataFilterOptions,
+  // `null`: a round with „Spieldauer aus euren Sessions" off (#1876) — what
+  // hubDeps (hub-cards.js) binds for such a round.
+  filterOptions: (games) => metadataFilterOptions(games, null),
   normalizeMetadata: normalizeMetadataFilters,
-  fitsMetadata: fitsMetadataFilters,
+  fitsMetadata: (g, f) => fitsMetadataFilters(g, f, null),
   newestFirst: newestSessionsFirst,
 };
 

@@ -105,7 +105,7 @@ test('the × runs the same onClose every other exit does: the filter trigger dro
   dom.run("window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });");
   dom.run("applyDesign('tisch')");
   const games = [{ id: 1, title: 'A', categories: ['Party'], playtimeMin: 30, playtimeMax: 60 }];
-  dom.run(`window.__fp = renderFilterPanel(${JSON.stringify(games)}, { categories: [], excludeCategories: [], mechanics: [], excludeMechanics: [] }, () => {}, null);
+  dom.run(`window.__fp = renderFilterPanel(${JSON.stringify(games)}, { categories: [], excludeCategories: [], mechanics: [], excludeMechanics: [] }, () => {}, null, { playtimes: null });
     document.body.appendChild(window.__fp.el);`);
   const trigger = dom.document.querySelector('.fbar__trigger');
   trigger.click();

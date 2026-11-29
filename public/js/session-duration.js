@@ -76,8 +76,8 @@ function roundGameDuration(sessions, gameId) {
 
 // Every game's typical duration at once (#1874): a Map of game id → what
 // roundGameDuration answers, holding only the games that have one. This is the
-// index `gamePlaytime` (draw-pool.js) takes for a game whose round chose
-// „aus euren Sessions" — built once per render or request from the round's
+// index `roundPlaytimeIndex` hands `gamePlaytime` (draw-pool.js) for a round
+// that chose „Spieldauer aus euren Sessions" (#1876) — built once per render or request from the round's
 // sessions, never stored, so a newly timed session moves the figure everywhere
 // on the next read.
 function roundDurations(sessions) {
@@ -95,23 +95,14 @@ function roundDurations(sessions) {
   return index;
 }
 
-// Whether the Spielepass offers „Übernehmen" beside „Bei euch" (#1874): only
-// when the measured figure says something the current one does not. Inside the
-// range, or within BOTH 15 minutes and a fifth of the nearer bound, it would be
-// an invitation to freeze noise; with no current figure at all it always does.
-// `pair` is what gamePlaytime answers today ({ minPlaytime, maxPlaytime }).
-const PLAYTIME_ADOPT_MIN_DELTA = 15;
-const PLAYTIME_ADOPT_MIN_SHARE = 0.2;
-
-function offersMeasuredPlaytime(pair, minutes) {
-  if (!isValidDuration(minutes)) return false;
-  const p = pair || {};
-  const lo = Number.isFinite(p.minPlaytime) ? p.minPlaytime : (Number.isFinite(p.maxPlaytime) ? p.maxPlaytime : null);
-  const hi = Number.isFinite(p.maxPlaytime) ? p.maxPlaytime : lo;
-  if (lo == null) return true;
-  if (minutes >= lo && minutes <= hi) return false;
-  const bound = minutes > hi ? hi : lo;
-  return Math.abs(minutes - bound) > Math.max(PLAYTIME_ADOPT_MIN_DELTA, PLAYTIME_ADOPT_MIN_SHARE * bound);
+// The index every playing-time reader hands `gamePlaytime` (draw-pool.js,
+// #1876): `null` while the round has „Spieldauer aus euren Sessions" off, so
+// the measured medians reach no figure at all, and the round's `roundDurations`
+// Map while it is on. Built from the round itself, never from a flag the caller
+// passes alongside, so a reader cannot apply the medians to a round that did
+// not choose them — nor forget the setting while remembering the sessions.
+function roundPlaytimeIndex(round) {
+  return round && round.measuredPlaytime === true ? roundDurations(round.sessions) : null;
 }
 
 // How long a set of played sessions took together (#1772): the period recap's
@@ -154,7 +145,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     DURATION_MIN, DURATION_MAX, DURATION_TIMER_FLOOR, DURATION_MEDIAN_MIN_SESSIONS,
     isValidDuration, elapsedMinutes, settlePlayDuration, roundGameDuration,
-    roundDurations, offersMeasuredPlaytime, PLAYTIME_ADOPT_MIN_DELTA, PLAYTIME_ADOPT_MIN_SHARE,
+    roundDurations, roundPlaytimeIndex,
     sessionsPlayTime, longestSession,
   };
 }

@@ -154,7 +154,7 @@ test('the screen: every dimension, the full gap list, the leading mechanics, and
   // The share image carries the same value the screen shows.
   const items = JSON.parse(dom.run(`(() => { const r = shelfTestRound;
     const a = r.games.filter(isActiveGame);
-    const p = shelfProfile(a, shelfProfileDeps(roundScoreIndex(r, a).byGame));
+    const p = shelfProfile(a, shelfProfileDeps(roundScoreIndex(r, a).byGame, null));
     return JSON.stringify(shelfShareModel(r, p).lists.map((l) => l.items)); })()`));
   assert.deepEqual(items[2], [`Uwe Rosenberg · ${uweScore}`]);
   // 5, 6+, ≤30, 61–120, >120, light, heavy — all of them, not the card's three.

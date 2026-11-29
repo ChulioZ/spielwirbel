@@ -22,9 +22,13 @@ const request = require('supertest');
 const { app, createRound } = require('./helpers');
 const repo = require('../lib/repo');
 const { drawPool } = require('../lib/draw');
-const {
-  gamePlaytime, fitsMetadataFilters, metadataFilterOptions, PLAYTIME_OVERRIDE_MAX,
-} = require('../public/js/draw-pool');
+const dp = require('../public/js/draw-pool');
+const { PLAYTIME_OVERRIDE_MAX } = dp;
+// The override half, in a round with „Spieldauer aus euren Sessions" OFF — the
+// explicit `null` index the readers require (#1876).
+const gamePlaytime = (g, playtimes = null) => dp.gamePlaytime(g, playtimes);
+const fitsMetadataFilters = (g, f, playtimes = null) => dp.fitsMetadataFilters(g, f, playtimes);
+const metadataFilterOptions = (games, playtimes = null) => dp.metadataFilterOptions(games, playtimes);
 const { PROVIDER_INFO_FIELDS } = require('../public/js/provider-info-fields');
 
 const T = repo.forTenant('default');

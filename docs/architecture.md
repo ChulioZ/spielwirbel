@@ -628,6 +628,8 @@ lib/
                                              0-7 — issue #1187)
     draw-boost.js    …/draw-boost           (PATCH the round's „Wer zu kurz
                                              kommt" setting on/off — #1777, #1830)
+    measured-playtime.js …/measured-playtime (PATCH the round's „Spieldauer aus
+                                             euren Sessions" setting on/off — #1876)
     challenge.js     …/challenge            (POST to start the group challenge,
                                              DELETE to end or archive it — #1779)
     round-messages.js …/messages            (the round chat: page, post, edit, delete,
@@ -772,6 +774,8 @@ public/
                      screen, the table split and the server draw
     draw-boost-setting.js  the „Wer zu kurz kommt" Einstellungen toggle and the
                      hint naming who has more say tonight (issues #1777, #1830)
+    measured-playtime-setting.js  the „Spieldauer aus euren Sessions"
+                     Einstellungen toggle (issue #1876)
     period-recap.js  the same idea for ONE calendar month or year, beside the
                      all-time Rückblick: which periods have content, and what
                      was played, rated and shelved in one of them (issue #800)

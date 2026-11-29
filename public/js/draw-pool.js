@@ -302,9 +302,9 @@ const WEIGHT_CHOICES = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
 // instance without BGG_API_TOKEN) the entire shelf. Under-filtering is
 // recoverable — the user sees a game they can skip; over-filtering hides games
 // with nothing on screen to say so.
-// `durations` is the round's index from `roundDurations` (session-duration.js),
-// read by `gamePlaytime` for a game set to „aus euren Sessions" (#1874).
-function fitsMetadataFilters(game, filters, durations) {
+// `playtimes` is `roundPlaytimeIndex(round)` (session-duration.js), which
+// `gamePlaytime` requires — `null` when the round has its setting off (#1876).
+function fitsMetadataFilters(game, filters, playtimes) {
   const f = filters || {};
   const g = game || {};
   // Playing time is a CONTAINMENT test (#1025), reversing the overlap doctrine
@@ -329,7 +329,7 @@ function fitsMetadataFilters(game, filters, durations) {
   //
   // Both bounds stay INCLUSIVE: a game pinned at the ceiling (120–120 under "at
   // most 120") takes exactly two hours and belongs in the pool.
-  const pt = gamePlaytime(g, durations);
+  const pt = gamePlaytime(g, playtimes);
   if (isFiniteNum(f.maxPlaytime) && isFiniteNum(pt.maxPlaytime) && pt.maxPlaytime > f.maxPlaytime)
     return false;
   if (isFiniteNum(f.minPlaytime) && isFiniteNum(pt.minPlaytime) && pt.minPlaytime < f.minPlaytime)
@@ -367,23 +367,26 @@ function fitsMetadataFilters(game, filters, durations) {
 // which compare BGG figures with BGG figures from the cross-tenant corpus — a
 // round's correction would put two scales into one comparison.
 //
-// „Aus euren Sessions" (#1874): a game carrying `playtimeFromSessions` takes
-// the round's measured median as both bounds, read from `durations` — the Map
-// `roundDurations` (session-duration.js) builds from the round's sessions. It
-// is an argument rather than a lookup because a public/js file cannot require a
-// sibling, and it is REQUIRED for such a game: a reader that forgot it would
-// silently fall back to BGG, i.e. show and filter on a number the group
-// switched away from, with nothing anywhere saying so. So it throws instead —
-// every reader is wired, and a new one fails on the first flagged game. With
-// the index present but no median for the game (fewer than two timed
-// sessions), the stored pair applies, flag kept, until the median returns.
-function gamePlaytime(game, durations) {
+// „Spieldauer aus euren Sessions" (#1876, replacing #1874's per-game flag): a
+// ROUND setting. `playtimes` is what `roundPlaytimeIndex(round)`
+// (session-duration.js) answers — `null` while the setting is off, the round's
+// Map of measured medians while it is on. With it on, a game that has a median
+// takes it as both bounds, AHEAD of a hand-set override (operator decision); a
+// game with fewer than two timed sessions falls through to override, then BGG.
+//
+// It is an argument rather than a lookup because a public/js file cannot
+// require a sibling, and it is REQUIRED from every reader for every game: a
+// reader that forgot it would silently show and filter on BGG's figure in a
+// round that chose its own, with nothing anywhere saying so. So `undefined`
+// throws — `null` is the explicit "this round has the setting off" (or "this
+// screen has no round", e.g. a ballot whose server already resolved the pair).
+function gamePlaytime(game, playtimes) {
   const g = game || {};
-  if (g.playtimeFromSessions === true) {
-    // Duck-typed, not `instanceof Map`: the jsdom harness runs these scripts in a
-    // vm context, where a Map built by the test belongs to another realm.
-    if (!durations || typeof durations.get !== 'function') throw new TypeError('gamePlaytime: a game set to playtimeFromSessions needs the round\'s duration index');
-    const d = durations.get(g.id);
+  if (playtimes === undefined) throw new TypeError('gamePlaytime: pass roundPlaytimeIndex(round), or null when no round applies');
+  // Duck-typed, not `instanceof Map`: the jsdom harness runs these scripts in a
+  // vm context, where a Map built by the test belongs to another realm.
+  if (playtimes && typeof playtimes.get === 'function') {
+    const d = playtimes.get(g.id);
     if (d && isFiniteNum(d.minutes)) {
       return { minPlaytime: d.minutes, maxPlaytime: d.minutes, overridden: false, fromSessions: true };
     }
@@ -453,12 +456,12 @@ function excludesAnyOf(values, excluded) {
 // A shelf carrying none of a field reports it unavailable, and the UI drops that
 // control entirely rather than rendering an empty one — the same thing the tag
 // field already does with no round tags.
-function metadataFilterOptions(games, durations) {
+function metadataFilterOptions(games, playtimes) {
   const list = Array.isArray(games) ? games : [];
   const anyNumber = (key) => list.some((g) => isFiniteNum((g || {})[key]));
   // Through gamePlaytime, so a hand-set time on a game BGG has none for still
   // offers the control that filters on it.
-  const anyPlaytime = (key) => list.some((g) => isFiniteNum(gamePlaytime(g, durations)[key]));
+  const anyPlaytime = (key) => list.some((g) => isFiniteNum(gamePlaytime(g, playtimes)[key]));
   const valuesOf = (key) => {
     const seen = new Set();
     list.forEach((g) => {

@@ -425,7 +425,7 @@ test('the capture seed can still make the metadata-gated affordances render', ()
   const games = captureMetadata().map((p, i) => ({ id: `g${i}`, title: `Game ${i}`, ...p }));
 
   assert.ok(
-    hasMetadataFilterOptions(metadataFilterOptions(games)),
+    hasMetadataFilterOptions(metadataFilterOptions(games, null)),
     'the seeded shelf can offer metadata filters, so the Regal renders their half of „Filter"'
   );
 
@@ -436,7 +436,7 @@ test('the capture seed can still make the metadata-gated affordances render', ()
   const dom = loadApp();
   try {
     for (const game of games) {
-      assert.ok(dom.call('hasGameInfo', game),
+      assert.ok(dom.call('hasGameInfo', game, { playtimes: null }),
         `a game seeded with ${JSON.stringify(game)} shows the ⓘ on the vote card`);
     }
   } finally {

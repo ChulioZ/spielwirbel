@@ -23,12 +23,12 @@
 // gives: the draw pool's own seat predicate, the (Uncredited) filter, and each
 // game's SHELF score from the caller's roundScoreIndex — the number the Regal
 // prints, so the ranked lists can never disagree with the shelf (#1556).
-// `durations` (#1874): the round's measured playing times, for a game set to
-// „aus euren Sessions" — bound here so the profile never sees the flag.
-const shelfProfileDeps = (statsByGame, durations) => ({
+// `playtimes` (#1876): `roundPlaytimeIndex(round)` — bound here so the profile
+// never sees the round setting.
+const shelfProfileDeps = (statsByGame, playtimes) => ({
   fitsPlayerCount,
   fitsPlayerCountFrom,
-  gamePlaytime: (g) => gamePlaytime(g, durations),
+  gamePlaytime: (g) => gamePlaytime(g, playtimes),
   creditedDesigners,
   scoreOf: (g) => { const st = statsByGame[g.id]; return st ? st.score : null; },
 });
@@ -320,7 +320,7 @@ async function showShelfProfile(rid) {
   setDocTitle(t('shelfProfile.title'), round.name);
 
   const activeGames = round.games.filter(isActiveGame);
-  const deps = shelfProfileDeps(roundScoreIndex(round, activeGames).byGame, roundDurations(round.sessions));
+  const deps = shelfProfileDeps(roundScoreIndex(round, activeGames).byGame, roundPlaytimeIndex(round));
   const p = shelfProfile(activeGames, deps);
   // Every count on the screen opens the games behind it (#1668).
   const open = (btn, title, games, scored) => openShelfGames(btn, title, games, rid, scored ? deps.scoreOf : null);

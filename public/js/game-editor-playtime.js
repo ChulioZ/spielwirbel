@@ -35,10 +35,13 @@ function openPlaytimePopover(ctx, anchor) {
   const { game, updateGame, round } = ctx;
   openEditor(anchor, 'playtime', t('gameInfo.playtime'), (el, close) => {
     const formRows = formSheetDesign();
-    // Pre-filled with what the page shows — the round's median when the game
-    // takes its time from the sessions (#1874). Applying a typed time sets an
-    // override, which the route turns the measured choice off for.
-    const current = gamePlaytime(game, roundDurations(round && round.sessions));
+    // Pre-filled with what this editor edits: the round's own figure, else
+    // BGG's — never the measured median, which nobody types (#1876). With
+    // „Spieldauer aus euren Sessions" on and a median present, the page shows
+    // that median instead and a typed time waits behind it, so the editor says
+    // so rather than appearing to save a number the page then ignores.
+    const current = gamePlaytime(game, null);
+    const shadowed = gamePlaytime(game, roundPlaytimeIndex(round)).fromSessions === true;
     const field = (key) => {
       const inp = h(`<input class="input" inputmode="numeric" maxlength="${String(PLAYTIME_OVERRIDE_MAX).length}" />`);
       inp.placeholder = t(key);
@@ -66,23 +69,21 @@ function openPlaytimePopover(ctx, anchor) {
       if (e.key === 'Enter') { e.preventDefault(); save(); }
     }));
 
-    // Back to BGG's figure — offered while an override exists, or while the game
-    // takes its time from the sessions (#1874, even with no median yet: the
-    // choice is what is being undone). Names the figure it returns to, or says
-    // plainly that the time goes away when BGG has none (a hand-typed game).
-    const fromSessions = game.playtimeFromSessions === true;
+    // Back to BGG's figure — offered while an override exists. Names the figure
+    // it returns to, or says plainly that the time goes away when BGG has none
+    // (a hand-typed game).
     let reset = null;
-    if (current.overridden || fromSessions) {
+    if (current.overridden) {
       const bgg = playtimeRangeText({ minPlaytime: game.minPlaytime, maxPlaytime: game.maxPlaytime });
       const label = bgg ? t('detail.playtimeReset', { value: bgg }) : t('detail.playtimeClear');
       reset = formRows ? editorRowButton('ti-refresh', label) : h(`<button type="button" class="link-btn pp-reset">${esc(label)}</button>`);
       reset.addEventListener('click', () => {
         close();
-        // One key per choice, so the twin prompt (#1843) offers to clear an
-        // override elsewhere only when it was an override that was cleared.
-        updateGame(fromSessions ? { playtimeFromSessions: null } : { playtimeOverride: null });
+        updateGame({ playtimeOverride: null });
       });
     }
+
+    const shadowHint = shadowed ? h(`<p class="muted field__hint pp-shadowed">${esc(t('detail.playtimeShadowed'))}</p>`) : null;
 
     if (formRows) {
       const row = h(`<div class="editor-row" role="group" aria-labelledby="ptLabel">
@@ -91,6 +92,7 @@ function openPlaytimePopover(ctx, anchor) {
         </div>`);
       row.querySelector('.editor-row__control').append(min, h('<span aria-hidden="true">–</span>'), max);
       el.append(row);
+      if (shadowHint) el.append(shadowHint);
       if (reset) el.append(reset);
       el.append(editorActions(okBtn));
       return () => { min.focus(); min.select(); };
@@ -99,6 +101,7 @@ function openPlaytimePopover(ctx, anchor) {
     row.append(min, h('<span aria-hidden="true">–</span>'), max, okBtn);
     el.appendChild(h(`<div class="muted pp-hint">${esc(t('detail.playtimeLabel'))}</div>`));
     el.appendChild(row);
+    if (shadowHint) el.appendChild(shadowHint);
     if (reset) el.appendChild(reset);
     return () => { min.focus(); min.select(); };
   });
