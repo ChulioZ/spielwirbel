@@ -1065,6 +1065,8 @@ I18N.en = {
   'detail.playtimeOwn': 'own value',
   'detail.playtimeOwnBgg': 'own value · BGG: {value}',
   'detail.ownDuration': 'Your group: ~{time}',
+  'detail.ownDurationBySeats': 'Your group: {list}',
+  'detail.ownDurationSeat': '{seats} pl.: ~{time}',
   'detail.playtimeFromSessions': 'from your sessions',
   'detail.playtimeFromSessionsBgg': 'from your sessions · BGG: {value}',
   'detail.playtimeLabel': 'Minutes (from–to)',

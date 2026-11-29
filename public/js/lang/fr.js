@@ -1051,6 +1051,8 @@ I18N.fr = {
   'detail.playtimeOwn': 'valeur personnalisée',
   'detail.playtimeOwnBgg': 'valeur personnalisée · BGG : {value}',
   'detail.ownDuration': 'Chez vous : ~{time}',
+  'detail.ownDurationBySeats': 'Chez vous : {list}',
+  'detail.ownDurationSeat': '{seats} j. : ~{time}',
   'detail.playtimeFromSessions': 'd’après vos sessions',
   'detail.playtimeFromSessionsBgg': 'd’après vos sessions · BGG : {value}',
   'detail.playtimeLabel': 'Minutes (de–à)',

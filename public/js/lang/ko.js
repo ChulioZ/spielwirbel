@@ -1012,6 +1012,8 @@ I18N.ko = {
   'detail.playtimeOwn': '직접 입력',
   'detail.playtimeOwnBgg': '직접 입력 · BGG: {value}',
   'detail.ownDuration': '우리 모임: ~{time}',
+  'detail.ownDurationBySeats': '우리 모임: {list}',
+  'detail.ownDurationSeat': '{seats}인: ~{time}',
   'detail.playtimeFromSessions': '우리 세션 기준',
   'detail.playtimeFromSessionsBgg': '우리 세션 기준 · BGG: {value}',
   'detail.playtimeLabel': '분 (최소–최대)',

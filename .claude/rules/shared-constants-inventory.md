@@ -837,7 +837,13 @@ round that chose it. A server copy that rounded, counted sessions or read the
 setting differently would draw a game the setup screen's pot shows as too long,
 with nothing red. It is passed as an argument because draw-pool.js cannot
 require a sibling, and `gamePlaytime` throws when it is omitted (`null` is the
-explicit "no round applies"). `sessionsPlayTime` (the period recap's hours,
+explicit "no round applies"). Since #1877 a reader that knows
+tonight's table also passes `seats`, and the index resolves each game to its
+median at exactly that seat count — bucketed by `sessionSeatCount`
+(session-people.js, the third entry), which the server readers pass in as
+`seatCount` because this file cannot require a sibling; omitting it THROWS under
+Node. `lib/draw.js` and the setup preview must ask at the same count (none under
+multi-table), or the preview promises a pool the draw refuses. `sessionsPlayTime` (the period recap's hours,
 #1772) and `longestSession` (Pokale's „Längste Session") are client-only.
 
 **The thirty-seventh is `public/js/vote-boost.js`** (#1830, replacing #1776's

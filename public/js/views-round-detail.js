@@ -686,12 +686,13 @@ async function showGameDetail(rid, gameId) {
       if (moreBody.querySelector('.link-out, .game-info__body')) factsHost.appendChild(more);
     };
     const renderInfo = () => {
-      // „Bei euch" (#1770) informs whatever the setting; the playing time the
+      // „Bei euch" (#1770) informs whatever the setting, per seat count once
+      // two table sizes have their own median (#1877); the playing time the
       // page goes by is the round's (#1876 — the median only while the round
-      // has „Spieldauer aus euren Sessions" on).
+      // has „Spieldauer aus euren Sessions" on). No table here, so no seats.
       const playtimes = roundPlaytimeIndex(round);
       factsNode = swap(factsNode, gameGlanceFacts(game, {
-        editPlaytime, offerEmpty: !sparse && !game.wish, own: roundGameDuration(round.sessions, game.id), playtimes,
+        editPlaytime, offerEmpty: !sparse && !game.wish, own: roundSeatDurations(round).get(game.id) || null, playtimes,
       }));
       restNode = swap(restNode, gameInfoRest(game, playtimes));
       ensureMore();

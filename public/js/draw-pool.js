@@ -322,10 +322,14 @@ function fitsMetadataFilters(game, filters, playtimes) {
   // deliberately; `test/draw-pool.test.js` asserts the loss so it reads as a
   // decision rather than a regression.
   //
-  // Rejected: interpolating expected playtime for the party size. The app knows
-  // the count, so it is theoretically better — and it is a guess wearing the
-  // clothes of precision, where a filter someone sets by hand must above all be
-  // predictable.
+  // Rejected: interpolating expected playtime for the party size from BGG's
+  // range. The app knows the count, so it is theoretically better — and it is a
+  // guess wearing the clothes of precision, where a filter someone sets by hand
+  // must above all be predictable. What #1877 does is NOT that: with the round's
+  // „Spieldauer aus euren Sessions" on, `playtimes` may hold a median the group
+  // MEASURED at exactly tonight's seat count (roundPlaytimeIndex's `seats`), and
+  // a count with no measurements of its own falls back to the overall median —
+  // never a value estimated between two counts.
   //
   // Both bounds stay INCLUSIVE: a game pinned at the ceiling (120–120 under "at
   // most 120") takes exactly two hours and belongs in the pool.

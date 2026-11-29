@@ -1046,6 +1046,8 @@ I18N.nl = {
   'detail.playtimeOwn': 'eigen waarde',
   'detail.playtimeOwnBgg': 'eigen waarde · BGG: {value}',
   'detail.ownDuration': 'Bij jullie: ~{time}',
+  'detail.ownDurationBySeats': 'Bij jullie: {list}',
+  'detail.ownDurationSeat': '{seats} sp.: ~{time}',
   'detail.playtimeFromSessions': 'uit jullie sessies',
   'detail.playtimeFromSessionsBgg': 'uit jullie sessies · BGG: {value}',
   'detail.playtimeLabel': 'Minuten (van–tot)',

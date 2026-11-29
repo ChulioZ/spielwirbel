@@ -1048,6 +1048,8 @@ I18N.pt = {
   'detail.playtimeOwn': 'valor próprio',
   'detail.playtimeOwnBgg': 'valor próprio · BGG: {value}',
   'detail.ownDuration': 'Com vocês: ~{time}',
+  'detail.ownDurationBySeats': 'Com vocês: {list}',
+  'detail.ownDurationSeat': '{seats} j.: ~{time}',
   'detail.playtimeFromSessions': 'das sessões de vocês',
   'detail.playtimeFromSessionsBgg': 'das sessões de vocês · BGG: {value}',
   'detail.playtimeLabel': 'Minutos (de–até)',

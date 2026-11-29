@@ -168,10 +168,11 @@ function voteHandoffLine(turn, sharedDevice) {
 // „2–5 Personen · 45 Min. · Gehört Jonas", from whatever the game carries. The
 // owner part needs the round's members, which the link ballot does not have —
 // so the link card simply prints the first two.
-function voteMetaLine(game, round) {
-  // The round's measured times (#1876); the link ballot has no round, and its
-  // pair already IS what the round shows (lib/routes/vote-link.js resolved it).
-  const playtimes = round ? roundPlaytimeIndex(round) : null;
+function voteMetaLine(game, round, session) {
+  // The round's measured times (#1876), at this session's seat count (#1877);
+  // the link ballot has no round, and its pair already IS what the round shows
+  // (lib/routes/vote-link.js resolved it, at the same seat count).
+  const playtimes = round ? roundPlaytimeIndex(round, { seats: session ? sessionSeatCount(round, session) : undefined }) : null;
   const parts = [playersText(game.minPlayers, game.maxPlayers), playtimeText(game, playtimes)];
   const owners = round ? ownerNames(round, game.ownerIds) : [];
   if (owners.length) parts.push(t('result.ownedBy', { names: joinNames(owners) }));
