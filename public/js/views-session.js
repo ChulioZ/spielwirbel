@@ -755,7 +755,7 @@ function startVoting(round, session, games, people, opts = {}) {
         mergeGameInfo(game, info);
         const title = card.querySelector('.vote__title');
         if (!document.body.contains(title) || title.querySelector('.vote__info')) return;
-        const btn = gameInfoButton(game, roundPlaytimeIndex(round));
+        const btn = gameInfoButton(game, roundPlaytimeIndex(round, { seats: sessionSeatCount(round, session) }));
         if (btn) title.append(' ', btn);
       })
       .catch(() => {}); // best-effort — the card stands without it
@@ -927,7 +927,7 @@ function startVoting(round, session, games, people, opts = {}) {
       gameTotal: games.length,
       secret: true,
       game,
-      meta: voteMetaLine(game, round),
+      meta: voteMetaLine(game, round, session),
       handoff: voteHandoffLine(turn, !opts.skipIntro),
       hint: voteHintHtml(round, person, game),
     });
@@ -1099,7 +1099,7 @@ function startVoting(round, session, games, people, opts = {}) {
     // (.claude/rules/fitting-a-screen-to-the-viewport-height.md). Rendered
     // only when the game actually carries the data — and when it doesn't but
     // could, the card self-heals below.
-    const infoBtn = gameInfoButton(game, roundPlaytimeIndex(round));
+    const infoBtn = gameInfoButton(game, roundPlaytimeIndex(round, { seats: sessionSeatCount(round, session) }));
     // A guest game (#1681) says so in the same title line, for the same height
     // reason: a short „Gastspiel" mark, with who brought it in its label.
     const guestNote = guestGameNote(session, game);

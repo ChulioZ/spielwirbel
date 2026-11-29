@@ -285,6 +285,12 @@ function openGameInfoSheet(game, playtimes) {
 // `playtimes`, which is `roundPlaytimeIndex(round)`) and its note says where it
 // comes from, so „Bei euch" is not repeated. With the setting off, „Bei euch"
 // still informs beside the box's figure.
+//
+// Per seat count (#1877): once at least two table sizes have a median of their
+// own (`own.bySeats`, roundSeatDurations), „Bei euch" lists them in ascending
+// order — „Bei euch: 2 P.: ~45 Min. · 4 P.: ~90 Min." — whatever the setting,
+// and even under a median-valued pill, because it says something the pill's one
+// overall figure cannot. With fewer, today's single „Bei euch" applies.
 function gameGlanceFacts(game, { editPlaytime = null, offerEmpty = false, own = null, playtimes } = {}) {
   const box = h('<div class="gd-facts"></div>');
   if (game.weight != null) {
@@ -308,9 +314,18 @@ function gameGlanceFacts(game, { editPlaytime = null, offerEmpty = false, own = 
         : (bgg ? t('detail.playtimeOwnBgg', { value: bgg }) : t('detail.playtimeOwn'));
       pill.appendChild(note);
     }
-    if (playtime && ownText && !pt.fromSessions) {
+    const bySeats = own && own.bySeats && own.bySeats.size >= 2
+      ? t('detail.ownDurationBySeats', {
+        list: [...own.bySeats].sort((a, b) => a[0] - b[0])
+          // Each fragment is non-breaking, so a wrapped list breaks only at the
+          // separators — never between „~120" and its „Min." (seen at 375px).
+          .map(([seats, d]) => t('detail.ownDurationSeat', { seats, time: fmtPlayMinutes(d.minutes) }).replace(/ /g, '\u00a0'))
+          .join(' · '),
+      })
+      : null;
+    if (bySeats || (playtime && ownText && !pt.fromSessions)) {
       const ownNote = h('<span class="fact__note fact__note--own"></span>');
-      ownNote.textContent = ownText;
+      ownNote.textContent = bySeats || ownText;
       pill.appendChild(ownNote);
     }
     box.appendChild(pill);

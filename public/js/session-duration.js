@@ -75,34 +75,87 @@ function roundGameDuration(sessions, gameId) {
 }
 
 // Every game's typical duration at once (#1874): a Map of game id → what
-// roundGameDuration answers, holding only the games that have one. This is the
-// index `roundPlaytimeIndex` hands `gamePlaytime` (draw-pool.js) for a round
-// that chose „Spieldauer aus euren Sessions" (#1876) — built once per render or request from the round's
-// sessions, never stored, so a newly timed session moves the figure everywhere
-// on the next read.
-function roundDurations(sessions) {
+// roundGameDuration answers, holding only the games that have one — built once
+// per render or request from the round's sessions, never stored, so a newly
+// timed session moves the figure everywhere on the next read.
+//
+// With `seatsOf` (#1877) — a session → seat count function, the caller's
+// `sessionSeatCount` bound to the round — each entry also carries `bySeats`: a
+// Map of seat count → { minutes, count } holding only the seat counts that pass
+// the same DURATION_MEDIAN_MIN_SESSIONS threshold through the same median. A
+// split evening contributes per table, at each table's own size, because only
+// its finished child sessions count. Without `seatsOf` there is no `bySeats`.
+function roundDurations(sessions, seatsOf) {
   const byGame = new Map();
   (sessions || []).forEach((s) => {
     if (!countsTowardDuration(s) || !s.chosenGameId) return;
     if (!byGame.has(s.chosenGameId)) byGame.set(s.chosenGameId, []);
-    byGame.get(s.chosenGameId).push(s.durationMinutes);
+    byGame.get(s.chosenGameId).push(s);
   });
   const index = new Map();
-  byGame.forEach((mins, gid) => {
-    const d = durationMedianOf(mins);
-    if (d) index.set(gid, d);
+  byGame.forEach((list, gid) => {
+    const d = durationMedianOf(list.map((s) => s.durationMinutes));
+    if (!d) return;
+    if (seatsOf) {
+      const atSeats = new Map();
+      list.forEach((s) => {
+        const n = seatsOf(s);
+        if (!isSeatCount(n)) return;
+        if (!atSeats.has(n)) atSeats.set(n, []);
+        atSeats.get(n).push(s.durationMinutes);
+      });
+      d.bySeats = new Map();
+      [...atSeats.keys()].sort((a, b) => a - b).forEach((n) => {
+        const m = durationMedianOf(atSeats.get(n));
+        if (m) d.bySeats.set(n, m);
+      });
+    }
+    index.set(gid, d);
   });
   return index;
 }
 
+const isSeatCount = (n) => Number.isInteger(n) && n > 0;
+
+// The session → seat count function for `round`: the caller's `seatCount`, else
+// the shared-scope `sessionSeatCount` (session-people.js) in the browser. Under
+// Node that global does not exist, so a server caller that forgot to pass it
+// THROWS rather than silently measuring every game at no table size.
+function durationSeatsOf(round, deps) {
+  const seatCount = (deps && deps.seatCount)
+    || (typeof sessionSeatCount === 'function' ? sessionSeatCount : null);
+  if (!seatCount) throw new TypeError('roundPlaytimeIndex: per-seat medians need deps.seatCount (sessionSeatCount)');
+  return (s) => seatCount(round, s);
+}
+
+// Every game's medians WITH the per-seat breakdown, whatever the round setting
+// (#1877) — the Spielepass's „Bei euch" informs either way.
+function roundSeatDurations(round, deps) {
+  return roundDurations(round && round.sessions, durationSeatsOf(round, deps));
+}
+
 // The index every playing-time reader hands `gamePlaytime` (draw-pool.js,
 // #1876): `null` while the round has „Spieldauer aus euren Sessions" off, so
-// the measured medians reach no figure at all, and the round's `roundDurations`
-// Map while it is on. Built from the round itself, never from a flag the caller
-// passes alongside, so a reader cannot apply the medians to a round that did
-// not choose them — nor forget the setting while remembering the sessions.
-function roundPlaytimeIndex(round) {
-  return round && round.measuredPlaytime === true ? roundDurations(round.sessions) : null;
+// the measured medians reach no figure at all, and the round's medians while it
+// is on. Built from the round itself, never from a flag the caller passes
+// alongside, so a reader cannot apply the medians to a round that did not
+// choose them — nor forget the setting while remembering the sessions.
+//
+// `seats` (#1877): a reader that knows tonight's table — the draw, its setup
+// preview, the vote cards and the shared ballot — passes its seat count, and
+// each game then resolves to its median at EXACTLY that count, else its overall
+// median. Never a guess between counts: a 3-seat table with data only at 2 and
+// 4 reads the overall median. The resolved figure is folded into the index, so
+// `gamePlaytime` and every reader below it stay seat-unaware. Screens without a
+// table (Regal, hub, export…) pass no `seats` and get the overall medians.
+function roundPlaytimeIndex(round, { seats, seatCount } = {}) {
+  if (!(round && round.measuredPlaytime === true)) return null;
+  if (!isSeatCount(seats)) return roundDurations(round.sessions);
+  const index = new Map();
+  roundSeatDurations(round, { seatCount }).forEach((d, gid) => {
+    index.set(gid, d.bySeats.get(seats) || { minutes: d.minutes, count: d.count });
+  });
+  return index;
 }
 
 // How long a set of played sessions took together (#1772): the period recap's
@@ -145,7 +198,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     DURATION_MIN, DURATION_MAX, DURATION_TIMER_FLOOR, DURATION_MEDIAN_MIN_SESSIONS,
     isValidDuration, elapsedMinutes, settlePlayDuration, roundGameDuration,
-    roundDurations, roundPlaytimeIndex,
+    roundDurations, roundSeatDurations, roundPlaytimeIndex,
     sessionsPlayTime, longestSession,
   };
 }

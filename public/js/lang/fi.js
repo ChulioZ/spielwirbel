@@ -1020,6 +1020,8 @@ I18N.fi = {
   'detail.playtimeOwn': 'oma arvo',
   'detail.playtimeOwnBgg': 'oma arvo · BGG: {value}',
   'detail.ownDuration': 'Teillä: ~{time}',
+  'detail.ownDurationBySeats': 'Teillä: {list}',
+  'detail.ownDurationSeat': '{seats} p.: ~{time}',
   'detail.playtimeFromSessions': 'sessioistanne',
   'detail.playtimeFromSessionsBgg': 'sessioistanne · BGG: {value}',
   'detail.playtimeLabel': 'Minuutit (alkaen–asti)',

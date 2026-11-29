@@ -132,7 +132,15 @@ What the app does, in detail. For a short overview see the
   recomputed on every read, so each new timed session moves it — and the pill
   notes „aus euren Sessions · BGG: …". A game with fewer than two timed sessions
   keeps its hand-set time or BGG's; a time typed while the median applies is kept
-  and takes over once the setting is off. The setting travels with a round export
+  and takes over once the setting is off. Where the app knows tonight's table — the draw
+  and its setup preview, the vote cards of a running session and the shared
+  ballot — it uses the median **at exactly that many seats** (#1877) when that
+  seat count has two timed sessions of its own, else the overall median: a
+  shared-seat team counts one seat, a split evening counts each table at its own
+  size, and nothing is estimated between seat counts. A multi-table draw uses the
+  overall median, since its tables do not exist yet. Once two seat counts have a
+  median, the page's „Bei euch" lists them — „Bei euch: 2 P.: ~45 Min. · 4 P.:
+  ~90 Min." — with the setting on or off. The setting travels with a round export
   and is never carried by a game copy. The recommender and the weekly quiz keep
   comparing BGG figures. BGG's **community rating** is shown on the detail page
   only, and never on either voting screen — a score next to a ballot anchors the
