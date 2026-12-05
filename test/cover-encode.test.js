@@ -22,6 +22,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const sharp = require('sharp');
+const { PHONE_EXIF, carriesGps } = require('./support/phone-exif');
 
 const { renderCover } = require('../lib/cover');
 const { COVER_MAX_DIM, COVER_MAX_PIXELS } = require('../public/js/cover-policy');
@@ -31,13 +32,7 @@ const solid = (width, height, opts = {}) =>
 
 async function photoWithGps() {
   return solid(1600, 900)
-    .withExif({
-      IFD0: { Make: 'TestCam' },
-      GPS: {
-        GPSLatitudeRef: 'N', GPSLatitude: '52/1 31/1 0/1',
-        GPSLongitudeRef: 'E', GPSLongitude: '13/1 24/1 0/1',
-      },
-    })
+    .withExif(PHONE_EXIF)
     .jpeg()
     .toBuffer();
 }
@@ -50,6 +45,7 @@ test('the fixture really carries the metadata this file is about', async () => {
   const meta = await sharp(await photoWithGps()).metadata();
   assert.ok(meta.exif, 'fixture has an EXIF block');
   assert.ok(meta.exif.includes(Buffer.from('TestCam')), 'fixture EXIF carries the maker note');
+  assert.ok(carriesGps(meta.exif), 'fixture EXIF carries a GPS directory');
 });
 
 test('re-encoding strips EXIF and GPS', async () => {

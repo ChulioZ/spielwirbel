@@ -22,6 +22,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const request = require('supertest');
 const sharp = require('sharp');
+const { PHONE_EXIF, carriesGps } = require('./support/phone-exif');
 
 const { app } = require('./helpers');
 const repo = require('../lib/repo');
@@ -53,13 +54,7 @@ async function phonePhoto({ width = 400, height = 300, orientation = 1 } = {}) {
     // The orientation goes through withMetadata: sharp writes the tag from
     // there and ignores an Orientation key inside withExif.
     .withMetadata({ orientation })
-    .withExifMerge({
-      IFD0: { Make: 'TestCam' },
-      GPS: {
-        GPSLatitudeRef: 'N', GPSLatitude: '52/1 31/1 0/1',
-        GPSLongitudeRef: 'E', GPSLongitude: '13/1 24/1 0/1',
-      },
-    })
+    .withExifMerge(PHONE_EXIF)
     .jpeg()
     .toBuffer();
 }
@@ -92,6 +87,7 @@ test('the fixture really carries GPS and an orientation tag', async () => {
   // Anti-vacuous: stripping metadata an image never had proves nothing.
   const meta = await sharp(await phonePhoto({ orientation: 6 })).metadata();
   assert.ok(meta.exif && meta.exif.includes(Buffer.from('TestCam')));
+  assert.ok(carriesGps(meta.exif), 'fixture EXIF carries a GPS directory');
   assert.equal(meta.orientation, 6);
 });
 
