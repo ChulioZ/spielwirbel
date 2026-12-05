@@ -15,6 +15,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const sharp = require('sharp');
+const { PHONE_EXIF, carriesGps } = require('./support/phone-exif');
 
 const { renderAvatar } = require('../lib/avatar');
 const { AVATAR_SIZE } = require('../public/js/avatar-policy');
@@ -24,13 +25,7 @@ const { AVATAR_SIZE } = require('../public/js/avatar-policy');
 // exactly the kind that rots into "we think this has GPS in it".
 async function photoWithGps() {
   return sharp({ create: { width: 900, height: 400, channels: 3, background: '#c2410c' } })
-    .withExif({
-      IFD0: { Make: 'TestCam' },
-      GPS: {
-        GPSLatitudeRef: 'N', GPSLatitude: '52/1 31/1 0/1',
-        GPSLongitudeRef: 'E', GPSLongitude: '13/1 24/1 0/1',
-      },
-    })
+    .withExif(PHONE_EXIF)
     .jpeg()
     .toBuffer();
 }
@@ -42,6 +37,7 @@ test('the fixture really carries the metadata this file is about', async () => {
   const meta = await sharp(await photoWithGps()).metadata();
   assert.ok(meta.exif, 'fixture has an EXIF block');
   assert.ok(meta.exif.includes(Buffer.from('TestCam')), 'fixture EXIF carries the maker note');
+  assert.ok(carriesGps(meta.exif), 'fixture EXIF carries a GPS directory');
 });
 
 test('re-encoding strips EXIF and GPS', async () => {
