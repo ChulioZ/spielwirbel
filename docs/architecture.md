@@ -198,7 +198,8 @@ lib/
                      sieben Tage" card, derived once for both repo backends
   link-preview.js    the SPA shell's preview card per `?lang=` (#1727): the
                      static German head rewritten from the lang tables, one
-                     shell per locale rendered at startup
+                     shell per locale rendered at startup — plus a vote card
+                     for shared `/vote/<token>` links (#1886)
   faq.js             the server-rendered FAQ page, one language per page in
                      every shipped locale (#1088), with each answer an instance
                      cannot honestly give gated out (issue #489)

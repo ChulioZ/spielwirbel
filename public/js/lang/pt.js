@@ -2182,6 +2182,10 @@ I18N.pt = {
   'linkPreview.cardLine': 'Encha a estante, inicie uma sessão, avalie em segredo.',
   'linkPreview.cardTrust': 'Sem rastreamento · Hospedado na UE',
   'linkPreview.imageAlt': 'Uma estante de jogos de madeira escura ao lado de um feltro verde',
+  // A shared vote link's own preview card (#1886): no day in it — the session
+  // it votes for may be next week.
+  'linkPreview.vote.title': 'Ajude a escolher o que vamos jogar',
+  'linkPreview.vote.description': 'Seu grupo está escolhendo o que vai para a mesa. Vote – não precisa de conta.',
   'auth.promise.pointShelf': 'A vossa estante num só lugar — títulos e capas do BGG',
   'auth.promise.pointWhirl': 'Iniciar uma sessão: sortear, avaliar em segredo, pronto',
   'auth.promise.pointChronicle': 'O histórico e os troféus registam tudo sem ninguém escrever nada',

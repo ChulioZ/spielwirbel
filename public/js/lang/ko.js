@@ -2122,6 +2122,10 @@ I18N.ko = {
   'linkPreview.cardLine': '선반을 채우고, 세션을 시작하고, 몰래 평가해요.',
   'linkPreview.cardTrust': '추적 없음 · EU 호스팅',
   'linkPreview.imageAlt': '어두운 나무 게임 선반과 초록색 게임 펠트',
+  // A shared vote link's own preview card (#1886): no day in it — the session
+  // it votes for may be next week.
+  'linkPreview.vote.title': '무엇을 할지 함께 골라요',
+  'linkPreview.vote.description': '모임에서 어떤 게임을 할지 고르고 있어요. 계정 없이 투표해 보세요.',
   'auth.promise.pointShelf': '우리 선반을 한곳에 — BGG에서 가져온 제목과 표지',
   'auth.promise.pointWhirl': '세션 시작: 뽑고, 몰래 평가하면 끝',
   'auth.promise.pointChronicle': '아무도 입력하지 않아도 기록과 트로피가 정리해요',

@@ -56,17 +56,16 @@ origin. So `https://spielwirbel.app` is written into `index.html` and is the
 deployment, not a guess. A fork edits those lines; the per-locale rewrite does
 not template the origin and should not grow into a layer that does.
 
-## 3. One document serves every route — so the card must stay generic
+## 3. One document, TWO generic cards — never round data
 
-The SPA fallback returns this same `index.html` for `/round/:rid/regal` and every
-other deep link. A shared round URL therefore previews as the generic app card,
-which is the **required** behaviour: round, member and game names are private
-tenant data and must never reach a third-party scraper's cache.
-`test/link-preview.test.js` pins that a deep link's `og:title` equals the home
-one and that the path's own id does not appear in the response.
-
-Consequently a per-round preview is not a "nice extension" of this — it would be
-a data-disclosure change, needing its own decision.
+Every route gets this `index.html`, so a shared `/round/:rid/regal` previews as
+the landing card. **Required**: round, member and game names are tenant data and
+must never reach a scraper's cache (`test/link-preview.test.js`). The exception
+is `/vote/<token>` (#1886) — the pitch says „heute", the session may be next week:
+`localizeVoteShell()` gives it a vote card and `<title>` per locale and drops
+`og:url` + canonical (both name `/`; Facebook follows them back). Still generic,
+nothing from the token (`test/link-preview-vote.test.js`); a per-round card is a
+data-disclosure change needing its own decision.
 
 ## 4. `<link rel="canonical">` trips the third-party-asset guard
 

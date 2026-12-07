@@ -2187,6 +2187,10 @@ I18N.it = {
   'linkPreview.cardLine': 'Riempi lo scaffale, avvia una sessione, vota in segreto.',
   'linkPreview.cardTrust': 'Nessun tracciamento · Hosting nell’UE',
   'linkPreview.imageAlt': 'Uno scaffale di giochi in legno scuro accanto a un panno verde',
+  // A shared vote link's own preview card (#1886): no day in it — the session
+  // it votes for may be next week.
+  'linkPreview.vote.title': 'Aiuta a scegliere a cosa si gioca',
+  'linkPreview.vote.description': 'Il tuo gruppo sta scegliendo cosa portare in tavola. Vota, senza bisogno di un account.',
   'auth.promise.pointShelf': 'Il vostro scaffale in un unico posto — titoli e copertine da BGG',
   'auth.promise.pointWhirl': 'Avviare una sessione: estrarre, votare in segreto, fatto',
   'auth.promise.pointChronicle': 'Cronologia e trofei tengono il conto senza che nessuno scriva nulla',
