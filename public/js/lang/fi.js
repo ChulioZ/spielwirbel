@@ -2148,6 +2148,10 @@ I18N.fi = {
   'linkPreview.cardLine': 'Täytä hylly, aloita sessio, arvioi salaa.',
   'linkPreview.cardTrust': 'Ei seurantaa · Palvelin EU:ssa',
   'linkPreview.imageAlt': 'Tumma puinen pelihylly vihreän pelihuovan vieressä',
+  // A shared vote link's own preview card (#1886): no day in it — the session
+  // it votes for may be next week.
+  'linkPreview.vote.title': 'Auta valitsemaan, mitä pelataan',
+  'linkPreview.vote.description': 'Porukkasi valitsee, mitä pöytään tulee. Äänestä – tiliä ei tarvita.',
   'auth.promise.pointShelf': 'Teidän hyllynne yhdessä paikassa — nimet ja kannet BGG:stä',
   'auth.promise.pointWhirl': 'Aloita sessio: arvo, arvioi salaa, valmis',
   'auth.promise.pointChronicle': 'Historia ja palkinnot pitävät kirjaa ilman, että kenenkään tarvitsee kirjoittaa mitään',

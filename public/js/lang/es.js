@@ -2209,6 +2209,10 @@ I18N.es = {
   'linkPreview.cardLine': 'Llena la estantería, sortea una sesión, puntúa en secreto.',
   'linkPreview.cardTrust': 'Sin rastreo · Alojado en la UE',
   'linkPreview.imageAlt': 'Una estantería de juegos de madera oscura junto a un tapete verde',
+  // A shared vote link's own preview card (#1886): no day in it — the session
+  // it votes for may be next week.
+  'linkPreview.vote.title': 'Ayuda a elegir a qué se juega',
+  'linkPreview.vote.description': 'Tu grupo está eligiendo qué llega a la mesa. Vota, sin necesidad de cuenta.',
   'auth.promise.pointShelf': 'Vuestra estantería en un solo lugar — títulos y portadas de BGG',
   'auth.promise.pointWhirl': 'Sortear una sesión: sortear, puntuar en secreto, listo',
   'auth.promise.pointChronicle': 'El historial y los trofeos llevan la cuenta sin que nadie teclee nada',

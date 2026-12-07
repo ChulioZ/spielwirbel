@@ -2257,6 +2257,10 @@ I18N.de = {
   'linkPreview.cardLine': 'Regal füllen, Session wirbeln, geheim werten.',
   'linkPreview.cardTrust': 'Kein Tracking · EU-Hosting',
   'linkPreview.imageAlt': 'Ein Spieleregal auf dunklem Holz neben grünem Spielfilz',
+  // A shared vote link's own preview card (#1886): no day in it — the session
+  // it votes for may be next week.
+  'linkPreview.vote.title': 'Stimm mit ab, was gespielt wird',
+  'linkPreview.vote.description': 'Deine Runde wählt aus, was auf den Tisch kommt. Gib deine Stimme ab – ganz ohne Konto.',
   'auth.promise.pointShelf': 'Euer Regal an einem Ort — Titel und Cover von BGG',
   'auth.promise.pointWhirl': 'Session wirbeln: auslosen, geheim werten, fertig',
   'auth.promise.pointChronicle': 'Chronik und Pokale führen Buch, ohne dass ihr etwas tippt',

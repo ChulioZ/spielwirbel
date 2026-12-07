@@ -125,9 +125,10 @@ async function showVoteLink(token) {
   applyDesign(FACE_DESIGN, { rendering: true });
 
   // No round name in the tab title — the tab is visible to anyone glancing at the
-  // phone, and the round name is the group's own. The app's default pitch title
-  // is what a public page should carry anyway.
-  applyTabTitle();
+  // phone, and the round name is the group's own. Not the app's pitch title
+  // either (#1886): it asks „Was spielen wir heute?", and the session this link
+  // votes for may be next Friday. Set once here, it holds for every state below.
+  setDocTitle(t('voteLink.title'));
   setContext('');
 
   app.innerHTML = '';

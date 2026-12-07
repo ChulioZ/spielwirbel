@@ -2188,6 +2188,10 @@ I18N.fr = {
   'linkPreview.cardLine': 'Remplis l’étagère, démarre une session, note en secret.',
   'linkPreview.cardTrust': 'Sans pistage · Hébergé dans l’UE',
   'linkPreview.imageAlt': 'Une étagère de jeux en bois sombre à côté d’un tapis de feutre vert',
+  // A shared vote link's own preview card (#1886): no day in it — the session
+  // it votes for may be next week.
+  'linkPreview.vote.title': 'Aide à choisir le jeu',
+  'linkPreview.vote.description': 'Ton groupe choisit ce qui arrive sur la table. Vote, sans créer de compte.',
   'auth.promise.pointShelf': 'Votre étagère au même endroit — titres et couvertures de BGG',
   'auth.promise.pointWhirl': 'Démarrer une session : tirer au sort, noter en secret, c’est fait',
   'auth.promise.pointChronicle': 'L’historique et les trophées tiennent les comptes sans que personne ne tape rien',
