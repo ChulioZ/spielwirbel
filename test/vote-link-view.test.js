@@ -338,3 +338,14 @@ test('the note\'s keys exist in exactly one view file', () => {
     assert.deepEqual(holders, ['views-vote-link.js'], `${key} is named outside its one screen`);
   }
 });
+
+test('the tab is titled for voting, never with the landing pitch and its „heute" (#1886)', async (t) => {
+  const { dom } = boot(t);
+  await dom.call('showVoteLink', 'tok-1');
+  // No round name either: a tab is visible to anyone glancing at the phone.
+  assert.equal(dom.document.title, 'Mitstimmen · Spielwirbel');
+
+  const dead = boot(t, { fail: true }).dom;
+  await dead.call('showVoteLink', 'tok-1');
+  assert.equal(dead.document.title, 'Mitstimmen · Spielwirbel');
+});

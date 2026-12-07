@@ -2180,6 +2180,10 @@ I18N.nl = {
   'linkPreview.cardLine': 'Vul de kast, start een sessie, beoordeel in het geheim.',
   'linkPreview.cardTrust': 'Geen tracking · Hosting in de EU',
   'linkPreview.imageAlt': 'Een spellenkast van donker hout naast groen speelvilt',
+  // A shared vote link's own preview card (#1886): no day in it — the session
+  // it votes for may be next week.
+  'linkPreview.vote.title': 'Help kiezen wat er gespeeld wordt',
+  'linkPreview.vote.description': 'Je groep kiest wat er op tafel komt. Breng je stem uit – geen account nodig.',
   'auth.promise.pointShelf': 'Jullie kast op één plek — titels en covers van BGG',
   'auth.promise.pointWhirl': 'Een sessie starten: loten, in het geheim beoordelen, klaar',
   'auth.promise.pointChronicle': 'Geschiedenis en trofeeën houden alles bij zonder dat iemand iets typt',

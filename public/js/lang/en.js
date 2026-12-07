@@ -2262,6 +2262,10 @@ I18N.en = {
   'linkPreview.cardLine': 'Fill the shelf, start a session, rate in secret.',
   'linkPreview.cardTrust': 'No tracking · EU hosting',
   'linkPreview.imageAlt': 'A game shelf on dark wood beside green felt',
+  // A shared vote link's own preview card (#1886): no day in it — the session
+  // it votes for may be next week.
+  'linkPreview.vote.title': 'Help pick what gets played',
+  'linkPreview.vote.description': 'Your group is choosing what hits the table. Cast your vote – no account needed.',
   'auth.promise.pointShelf': 'Your shelf in one place — titles and covers from BGG',
   'auth.promise.pointWhirl': 'Start a session: draw, rate in secret, done',
   'auth.promise.pointChronicle': 'History and trophies keep score without anyone typing',
