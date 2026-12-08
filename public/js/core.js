@@ -7,15 +7,15 @@
 const app = document.getElementById('app');
 const context = document.getElementById('context');
 
-// The brand mark is a real link to '/' (#330), so it can be opened in a new tab
-// and its address copied like any other. The callback is an arrow so
-// showHome/confirmLeave (defined in later scripts) are only resolved on click –
-// they do not exist yet while core.js is loading. confirmLeave (router.js) gives
-// a flow holding unsaved state — the vote wizard — the chance to ask before this
-// discards it (#329); a modified click never reaches it, but it opens a *new*
-// tab and leaves this one's votes untouched.
+// The brand mark is a real link to '/' (#330); a modified click opens a new tab.
+// confirmLeave (router.js) lets a flow holding unsaved state — the vote wizard —
+// ask before this discards it (#329). The mark is clickable from first paint, so
+// a click can land while router.js (last; showHome's file is earlier) is still
+// loading, after navLink cancelled the browser's navigation (#1888). Nothing is
+// unsaved before boot, so load / plainly. #loginBtn/#inboxBtn start hidden.
 navLink(document.getElementById('homeBtn'), '/', () => {
-  if (confirmLeave()) showHome();
+  if (typeof confirmLeave !== 'function') location.assign('/');
+  else if (confirmLeave()) showHome();
 });
 
 // „Anmelden" in the top bar (#1090). Same shape as the brand mark above: a real
