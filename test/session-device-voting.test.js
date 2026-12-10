@@ -130,15 +130,16 @@ test('the vote write does not echo the session back', async () => {
 // Vote secrecy. Without the redaction the second voter's client receives the
 // first voter's ratings in the ordinary round payload.
 test('an open per-device session ships no vote values, only who has voted', async () => {
-  const { round, a, session } = await setup();
+  const { round, a, b, session } = await setup();
   const [alice, bob] = round.members;
   await request(app)
     .post(`/api/rounds/${round.id}/sessions/${session.id}/votes/${alice.id}`)
-    .send({ votes: { [a.id]: { rating: 5 } } });
+    .send({ votes: { [a.id]: { rating: 5 }, [b.id]: { rating: 3 } } });
 
   const open = sessionOf(await getRound(round.id), session.id);
   assert.deepEqual(open.votes, {}, 'vote values must not leave the server while voting is open');
   assert.deepEqual(open.votedIds, [alice.id]);
+  assert.deepEqual(open.voteProgress, { [alice.id]: 2 });
   assert.equal(open.votedIds.includes(bob.id), false);
 });
 

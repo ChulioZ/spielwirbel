@@ -209,6 +209,8 @@ const frontendGlobals = {
   VOTE_ADVANCE_MS: 'readonly', VOTE_ADVANCE_REDUCED_MS: 'readonly',
   VOTE_TAP_GUARD_MS: 'readonly',
   voteAdvanceMs: 'readonly', createVoteAdvance: 'readonly',
+  // vote-sync.js (issue #1891): per-tap vote saving, one request in flight
+  createVoteSync: 'readonly', unratedGames: 'readonly',
   // session-people.js (issue #458)
   MAX_SESSION_GUESTS: 'readonly', GUEST_NAME_MAX: 'readonly', MIN_TEAM_SIZE: 'readonly',
   MAX_GUEST_GAMES: 'readonly', broughtGames: 'readonly',

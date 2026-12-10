@@ -1501,6 +1501,8 @@ I18N.fr = {
   'lobby.subOne': '{n} jeu tiré. Dès que tout le monde a voté, la finale commence.',
   'lobby.voted': 'a voté',
   'lobby.waiting': 'en attente',
+  // #1891: a voter who has rated some of the cards, not all
+  'lobby.inProgress': 'en cours, {n} sur {total}',
   'lobby.voteNow': 'Voter maintenant',
   'lobby.yourVoteIn': 'Ton vote est enregistré. En attente des autres.',
   'lobby.hereLabel': 'Voter sur cet appareil',

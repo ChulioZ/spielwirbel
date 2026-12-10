@@ -1496,6 +1496,8 @@ I18N.nl = {
   'lobby.subOne': '{n} spel getrokken. Zodra iedereen gestemd heeft, begint de finale.',
   'lobby.voted': 'gestemd',
   'lobby.waiting': 'wachtend',
+  // #1891: a voter who has rated some of the cards, not all
+  'lobby.inProgress': 'bezig, {n} van {total}',
   'lobby.voteNow': 'Nu stemmen',
   'lobby.yourVoteIn': 'Je stem is binnen. Nog wachten op de anderen.',
   'lobby.hereLabel': 'Op dit apparaat stemmen',

@@ -666,6 +666,8 @@ function showStartSession(round, prefill) {
 // implementation would have to get right again, so the hot-seat run and a single
 // person's run are the same code path with two knobs:
 //   opts.saveVotes(votes) – async; replaces the one POST /results at the end
+//   opts.onRate(pid, col) – after every rating tap, with that person's column so
+//                           far (#1891) — the caller saves it per tap
 //   opts.onSaved()        – where to go afterwards, instead of the finale
 //   opts.skipIntro        – drop the "you're up, don't peek" handover screen
 // Absent opts is the original hot-seat behaviour, byte for byte.
@@ -1138,6 +1140,9 @@ function startVoting(round, session, games, people, opts = {}) {
            face is not a pointer event and would sail straight past it. */
         if (advance.locked) return;
         votes[person.id][game.id] = { rating: n };
+        // Per-tap save (#1891): the column so far goes to the server now, so
+        // the lobby sees the progress and a dead battery keeps these ratings.
+        if (opts.onRate) opts.onRate(person.id, votes[person.id]);
         refocus = { kind: 'mood', n };
         // Re-render first, so the beat is spent on a card showing the choice at
         // its traffic-light fill. That frame IS the acknowledgement; without it

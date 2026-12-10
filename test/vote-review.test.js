@@ -288,7 +288,9 @@ function voteLinkBoot(t, { hold = null } = {}) {
   };
   dom.set('api', async (method, url, body) => {
     calls.push({ method, url, body });
-    if (hold && method === 'POST') await hold;
+    // Armed only for the submit (#1891): every tap POSTs its column too, and a
+    // hold on those would park the queue before „Absenden" is ever reached.
+    if (hold && hold.armed && method === 'POST') await hold.p;
     return ballot;
   });
   return { dom, calls };
@@ -304,20 +306,25 @@ async function voteLinkCards(t, opts) {
 
 test('the shared-link card reviews before it sends, and sends once', async (t) => {
   let release;
-  const hold = new Promise((r) => { release = r; });
+  const hold = { armed: false, p: new Promise((r) => { release = r; }) };
   t.after(() => release());
   const { dom, posts } = await voteLinkCards(t, { hold });
   await rateAll(dom, [4, 2, 5]);
+  await flush();
 
-  assert.equal(posts().length, 0, 'the last tap still submitted on its own');
-  assert.ok(review(dom));
+  // Every tap saved its column so far (#1891); none of them is the submission —
+  // the review is still on screen, and nothing has moved on to the thank-you.
+  assert.ok(posts().length >= 1, 'the taps were not saved as they happened');
+  assert.ok(review(dom), 'the last tap still submitted on its own');
   assert.equal(dom.document.activeElement, dom.app.querySelector('.vote-review__title'));
 
+  const before = posts().length;
+  hold.armed = true;
   send(dom).click();
   await flush();
   send(dom).click();
   await flush();
-  assert.equal(posts().length, 1, 'the link voter submitted twice');
+  assert.equal(posts().length - before, 1, 'the link voter submitted twice');
 });
 
 test('the shared-link review jumps back, re-rates and sends the new value', async (t) => {
@@ -332,8 +339,7 @@ test('the shared-link review jumps back, re-rates and sends the new value', asyn
 
   send(dom).click();
   await flush();
-  assert.equal(posts().length, 1);
-  assert.deepEqual(JSON.parse(JSON.stringify(posts()[0].body.votes)),
+  assert.deepEqual(JSON.parse(JSON.stringify(posts().at(-1).body.votes)),
     { g1: { rating: 4 }, g2: { rating: 5 }, g3: { rating: 5 } });
 });
 
@@ -351,9 +357,12 @@ test('a tap on the shared-link „Absenden" inside the tap lock is ignored', asy
   moods(dom)[2].click();
   await new Promise((r) => setTimeout(r, dom.run('voteAdvanceMs()') + 30));
   assert.ok(review(dom), 'the beat should already have delivered the review');
+  await flush();
+  const before = posts().length;
   send(dom).click();
   await flush();
-  assert.equal(posts().length, 0, 'a double-tap reached „Absenden"');
+  assert.equal(posts().length, before, 'a double-tap reached „Absenden"');
+  assert.ok(review(dom), 'the double-tap left the review');
 });
 
 // „Absenden" must stay on screen however long the list is: measured at 390×844,

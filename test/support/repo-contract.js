@@ -2814,13 +2814,47 @@ module.exports = function repoContract(repo) {
     // Still open: writing a column must not finish the session by itself.
     assert.equal(both.done, false);
 
-    // Re-writing one column replaces that column only.
+    // Re-writing one column changes that column only.
     await repo.saveSessionPersonVotes(T, round.id, session.id, 'm1', { [g.id]: { rating: 1 } });
     const revised = await repo.getSession(T, round.id, session.id);
     assert.equal(revised.votes.m1[g.id].rating, 1);
     assert.equal(revised.votes.m2[g.id].rating, 2);
 
     assert.equal(await repo.saveSessionPersonVotes(T, round.id, 'missing', 'm1', {}), null);
+  });
+
+  // Since #1891 a column arrives one tap at a time and is MERGED: a write
+  // carrying only the cards still unrated must not delete the earlier ones. And
+  // the `voted` log entry belongs to the write that COMPLETES the column, once —
+  // decided inside the backend's atomic read-modify-write, so a backend that
+  // appended per write (or replaced the column) fails here and nowhere else.
+  test('saveSessionPersonVotes merges a partial column and logs voted only on completion', async () => {
+    const round = await freshRound();
+    const g1 = await repo.createGame(T, round.id, gameFields());
+    const g2 = await repo.createGame(T, round.id, gameFields());
+    const session = await repo.createSession(T, round.id, {
+      createdAt: 't', gameIds: [g1.id, g2.id], votes: {}, chosenGameId: null, chosenAt: null,
+      finished: false, finishedAt: null, winnerIds: [], cancelled: false, cancelledAt: null, done: false,
+    });
+    const ev = (at) => ({ at, type: 'voted', actor: null, personId: 'm1' });
+
+    await repo.saveSessionPersonVotes(T, round.id, session.id, 'm1', { [g1.id]: { rating: 4 } }, ev('t1'));
+    let s = await repo.getSession(T, round.id, session.id);
+    assert.deepEqual(s.votes.m1, { [g1.id]: { rating: 4 } });
+    assert.equal((s.events || []).length, 0, 'a partial column logs nothing');
+
+    // Only the second card: the first must survive.
+    await repo.saveSessionPersonVotes(T, round.id, session.id, 'm1', { [g2.id]: { rating: 2 } }, ev('t2'));
+    s = await repo.getSession(T, round.id, session.id);
+    assert.equal(s.votes.m1[g1.id].rating, 4);
+    assert.equal(s.votes.m1[g2.id].rating, 2);
+    assert.deepEqual(s.events.map((e) => e.at), ['t2'], 'the completing write logs once');
+
+    // A revision of a complete column changes the value and logs nothing more.
+    await repo.saveSessionPersonVotes(T, round.id, session.id, 'm1', { [g1.id]: { rating: 5 } }, ev('t3'));
+    s = await repo.getSession(T, round.id, session.id);
+    assert.equal(s.votes.m1[g1.id].rating, 5);
+    assert.deepEqual(s.events.map((e) => e.at), ['t2']);
   });
 
   // closeSessionVoting is deliberately NOT saveSessionResults: it must flip the

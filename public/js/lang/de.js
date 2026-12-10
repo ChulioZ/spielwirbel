@@ -1530,6 +1530,8 @@ I18N.de = {
   'lobby.subOne': '{n} Spiel ausgelost. Alle stimmen ab, dann kommt das Finale.',
   'lobby.voted': 'abgestimmt',
   'lobby.waiting': 'offen',
+  // #1891: a voter who has rated some of the cards, not all
+  'lobby.inProgress': 'wertet gerade, {n} von {total}',
   'lobby.voteNow': 'Jetzt abstimmen',
   'lobby.yourVoteIn': 'Deine Stimme ist da. Fehlen noch die anderen.',
   'lobby.hereLabel': 'An diesem Gerät abstimmen',
