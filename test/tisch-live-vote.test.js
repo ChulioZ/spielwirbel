@@ -82,35 +82,39 @@ async function lobby(t, { round = roundFixture(), session = sessionFixture() } =
 
 const textOf = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : null);
 
-/* 1 — ONE BOX PER DRAWN GAME, AND ALL OF THEM FOLLOW THE PERSON'S ONE STATE.
+/* 1 — ONE BOX PER DRAWN GAME, FILLED PER RATED CARD.
  *
  * T4.3 draws three states (gewertet · dran · offen) and its own fixture has
- * Jonas at [1,1,0]. The app cannot produce that: a column is written in ONE
- * request at the end of the card run, so `votedIds` is binary and a partial
- * column never reaches the server — by design, since lib/session-votes.js
- * redacts exactly that to keep the second voter from reading the first.
+ * Jonas at [1,1,0]. Until #1891 the app could not produce that — a column was
+ * written in one request at the end of the run. Since every tap is saved, the
+ * round read carries `voteProgress`, a COUNT per person (never which games and
+ * never the values), so a half-rated row is real and is drawn as such. The
+ * boxes fill in draw order, which says nothing about which games were rated.
  *
- * So the honest rendering is the person's state SPREAD over the games, and the
- * assertion pins both halves: the count follows the draw (not a literal 3), and
- * a row is all-done or all-open with nothing in between. A future session
- * reading the sheet and "fixing" the middle state has to come through here.
+ * The assertion pins three states and the count following the draw (not a
+ * literal 3).
  */
-test('each person gets one box per drawn game, all filled or all open', async (t) => {
-  const dom = await lobby(t, { session: sessionFixture({ votedIds: ['m2'] }) });
+test('each person gets one box per drawn game, filled per rated card', async (t) => {
+  const dom = await lobby(t, { session: sessionFixture({ votedIds: ['m2'], voteProgress: { m2: 3, m3: 1 } }) });
   const rows = [...dom.app.querySelectorAll('.live-person')];
   assert.equal(rows.length, 4, 'four seats');
 
-  for (const row of rows) {
+  const filled = rows.map((row) => {
     const dots = [...row.querySelectorAll('.live-person__dot')];
     assert.equal(dots.length, 3, 'one box per drawn game');
-    const done = dots.filter((d) => d.classList.contains('is-done')).length;
-    assert.ok(done === 0 || done === 3, `a row is all-done or all-open, got ${done}`);
-    assert.equal(done === 3, row.classList.contains('is-voted'), 'the boxes agree with the row');
-  }
+    return dots.map((d) => (d.classList.contains('is-done') ? 1 : 0)).join('');
+  });
+  assert.deepEqual(filled, ['000', '111', '100', '000']);
+  assert.deepEqual(rows.map((r) => r.classList.contains('is-voted')), [false, true, false, false],
+    'only a COMPLETE column counts as voted');
 
   assert.deepEqual(
     rows.map((r) => textOf(r.querySelector('.live-person__progress'))),
-    ['0 von 3 gewertet', '3 von 3 gewertet', '0 von 3 gewertet', '0 von 3 gewertet']
+    ['0 von 3 gewertet', '3 von 3 gewertet', '1 von 3 gewertet', '0 von 3 gewertet']
+  );
+  assert.deepEqual(
+    rows.map((r) => textOf(r.querySelector('.live-person__state'))),
+    ['offen', 'abgestimmt', 'wertet gerade, 1 von 3', 'offen']
   );
 });
 

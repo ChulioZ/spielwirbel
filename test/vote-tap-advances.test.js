@@ -340,7 +340,7 @@ function voteLinkBoot(t, { reduced = true, hold = null } = {}) {
   };
   dom.set('api', async (method, url, body) => {
     calls.push({ method, url, body });
-    if (hold && method === 'POST') await hold;
+    if (hold && hold.armed && method === 'POST') await hold.p;
     return ballot;
   });
   return { dom, calls };
@@ -379,14 +379,14 @@ test('a double-tap on the shared-link card does not rate the following game', as
   moods(dom)[4].click(); await beat(dom);
   moods(dom)[4].click(); await beat(dom);
   await send(dom);
-  const post = calls.find((c) => c.method === 'POST');
+  const post = calls.filter((c) => c.method === 'POST').at(-1);
   assert.ok(post, 'the ratings were never submitted');
   assert.deepEqual({ ...post.body.votes.g1 }, { rating: 5 });
 });
 
 test('the shared-link card submits exactly once, even mid-flight', async (t) => {
   let release;
-  const hold = new Promise((r) => { release = r; });
+  const hold = { armed: false, p: new Promise((r) => { release = r; }) };
   t.after(() => release());
   const { dom, calls } = await voteLinkCards(t, { hold });
   const posts = () => calls.filter((c) => c.method === 'POST').length;
@@ -395,14 +395,17 @@ test('the shared-link card submits exactly once, even mid-flight', async (t) => 
     moods(dom)[2].click();
     await beat(dom);
   }
-  assert.equal(posts(), 0, 'the last card submitted without a review');
+  // The taps saved as they went (#1891); the submission is the one after them.
+  assert.ok(dom.app.querySelector('.vote-review'), 'the last card submitted without a review');
+  const before = posts();
+  hold.armed = true;
   await send(dom);
-  assert.equal(posts(), 1);
+  assert.equal(posts(), before + 1);
 
   // Same window as the wizard's: the lock has expired, the POST has not
   // resolved, and the review is still on screen.
   await send(dom);
-  assert.equal(posts(), 1, 'the link voter submitted twice');
+  assert.equal(posts(), before + 1, 'the link voter submitted twice');
 });
 
 test('„Zurück" on the shared-link card reopens the previous game', async (t) => {

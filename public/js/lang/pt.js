@@ -1498,6 +1498,8 @@ I18N.pt = {
   'lobby.subOne': '{n} jogo sorteado. Quando todo mundo votar, começa o grande final.',
   'lobby.voted': 'votou',
   'lobby.waiting': 'aguardando',
+  // #1891: a voter who has rated some of the cards, not all
+  'lobby.inProgress': 'em curso, {n} de {total}',
   'lobby.voteNow': 'Votar agora',
   'lobby.yourVoteIn': 'O seu voto foi registrado. Aguardando os outros.',
   'lobby.hereLabel': 'Votar neste aparelho',

@@ -38,7 +38,8 @@ issue #1836),
 `REGISTER_RATE_LIMIT_MAX` (registrations, per 15 min, default 10 — see below) and
 `DEMO_RATE_LIMIT_MAX` (guest demos, per 15 min, default 5 — see below), and
 `VOTE_LINK_RATE_LIMIT_MAX` (the public vote link `/api/vote/…`, per 15 min,
-default 60 — higher because it is an ordinary user action, not a signup), and
+default 300 — higher because it is an ordinary user action, not a signup, and
+since #1891 every rating tap is one request), and
 `CHAT_RATE_LIMIT_MAX` (round-chat posts per **account** per minute, default 20,
 issue #1781 — keyed by account rather than by IP, since a whole table shares one
 address; direct messages between friends, issue #1783, use the same ceiling in

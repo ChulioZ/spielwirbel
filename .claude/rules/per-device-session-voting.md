@@ -42,9 +42,10 @@ one condition fewer and fails in the safe direction: it can only ever redact
 more. A direct-pick session (#532) is born `done`, so it is never open and needs
 no special case.
 
-**`votedIds` must filter on a NON-EMPTY map.** An empty column means "submitted
-nothing", not "has not voted", and `Object.keys(votes)` alone would mark people
-done the moment anything seeded a key. Verified by breaking exactly that line.
+**Since #1891 every TAP is saved**: `votedIds` means COMPLETE
+(`isColumnComplete`), progress is `voteProgress` (a count only), the write MERGES
+and `voted` logs only on the incomplete → complete transition, inside the lock.
+`public/js/vote-sync.js` keeps a voter's taps in order; `test/vote-progress.test.js`.
 
 ## 2. `…/results` is LEGACY — keep it, and keep it MERGING
 
@@ -136,8 +137,8 @@ beenden" is already the primary action in that state.
 
 - **The lobby's poll teardown is DOM containment.** There is no unmount hook, so
   the interval checks `document.body.contains(root)` and clears itself. It
-  re-renders only when `votedIds` actually changed; an unconditional 5s rebuild
-  would fight the user's scroll and focus. It carries `handedOn` through, or
+  re-renders only when `votedIds` or `voteProgress` changed; an unconditional 5s
+  rebuild would fight the user's scroll and focus. It carries `handedOn` through, or
   somebody else's vote landing would drop the hand-on button mid-hand-over.
 - **`startVoting` has ONE caller and always gets one person.** Its `people` loop
   and `shuffled()` are kept rather than flattened: the generality costs four

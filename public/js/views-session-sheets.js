@@ -110,9 +110,10 @@ function showRemovePersonSheet(round, session, onDone) {
   const sheet = backdrop.querySelector('.sheet');
   const list = sheet.querySelector('.remove-person__list');
   // A person's column is non-empty once they have rated anything: the lobby
-  // knows that only as `votedIds` (the values are redacted while voting runs),
-  // the results screen from the revealed votes themselves.
-  const voted = new Set(session.votedIds || []);
+  // knows that as `voteProgress` (a count per person since #1891 — `votedIds`
+  // names only COMPLETE columns, and the values are redacted while voting
+  // runs), the results screen from the revealed votes themselves.
+  const voted = new Set([...(session.votedIds || []), ...Object.keys(session.voteProgress || {})]);
   Object.entries(session.votes || {}).forEach(([pid, byGame]) => {
     if (byGame && Object.keys(byGame).length) voted.add(pid);
   });

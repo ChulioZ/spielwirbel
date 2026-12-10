@@ -758,9 +758,12 @@ What the app does, in detail. For a short overview see the
   tap per game** — the face you press is the answer, and the card moves on by
   itself after a short beat. After the **last** game comes a short **review**:
   every game with its rating, each one tap away from its card to change it (a
-  change comes straight back to the review), and one **„Absenden"** that sends
-  the ratings — one extra tap per person, not per game, so nobody's vote leaves
-  before they have seen every candidate. On a passed-around device each person
+  change comes straight back to the review), and one **„Absenden"** that closes
+  the run — one extra tap per person, not per game. Each rating is **saved as it
+  is tapped** (#1891): a run broken off half-way keeps its ratings, resumes at
+  the first unrated game, and the lobby shows „wertet gerade, 2 von 5" — a count,
+  never which games or how they were rated. A vote counts as cast only once every
+  drawn game is rated, and closing the voting counts partial ones too. On a passed-around device each person
   reviews before the next one's handover; the shared-link card reviews the same
   way. The rating card runs **full-screen**: no top bar and
   no section navigation, so the device holds one game and one question while the

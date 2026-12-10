@@ -1451,6 +1451,8 @@ I18N.ko = {
   'lobby.subOne': '게임 {n}개를 뽑았어요. 모두 투표하면 결선이 시작돼요.',
   'lobby.voted': '투표함',
   'lobby.waiting': '기다리는 중',
+  // #1891: a voter who has rated some of the cards, not all
+  'lobby.inProgress': '진행 중, {total}개 중 {n}개',
   'lobby.voteNow': '지금 투표하기',
   'lobby.yourVoteIn': '투표를 마쳤어요. 다른 사람들을 기다리는 중이에요.',
   'lobby.hereLabel': '이 기기에서 투표',

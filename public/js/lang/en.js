@@ -1534,6 +1534,8 @@ I18N.en = {
   'lobby.subOne': '{n} game drawn. Once everyone has voted, the finale begins.',
   'lobby.voted': 'voted',
   'lobby.waiting': 'waiting',
+  // #1891: a voter who has rated some of the cards, not all
+  'lobby.inProgress': 'in progress, {n} of {total}',
   'lobby.voteNow': 'Vote now',
   'lobby.yourVoteIn': 'Your vote is in. Waiting for the others.',
   'lobby.hereLabel': 'Vote on this device',

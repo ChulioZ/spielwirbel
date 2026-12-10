@@ -160,6 +160,9 @@ function showSessionLobby(round, session, handedOn, dealt) {
   const games = sessionGames(round, session);
   const people = sessionPeople(round, session);
   const voted = new Set(session.votedIds || []);
+  // How many cards each person has rated so far (#1891) — counts only, never
+  // values; a complete column is in `voted` as well.
+  const progress = session.voteProgress || {};
   const pending = people.filter((p) => !voted.has(p.id));
   const mine = mySeatIn(round, session);
   const iVoted = !!mine && voted.has(mine.id);
@@ -186,15 +189,11 @@ function showSessionLobby(round, session, handedOn, dealt) {
   /* The two extra children are Der Tisch's row form (T4.3/T6.5), hidden under
      Klassisch until a design asks for them — the same shape #1191 used.
 
-     They render the person's state SPREAD over the games rather than per-game
-     progress, and that is the honest reading rather than a simplification: a
-     column is submitted in one POST at the end of the card run
-     (`saveVotes` below), so `votedIds` is the only thing that exists and it is
-     binary. The sheet's middle state („wertet gerade", two of three filled)
-     has no data behind it anywhere in the app, and inventing one would mean
-     writing a partial column — which is exactly what the redactor exists to
-     stop being observable. So a box is filled when the person is done and open
-     when they are not, and the count beside it says the same thing in words. */
+     Since #1891 every tap is saved, so the middle state („wertet gerade", two
+     of three filled) is real: `voteProgress` carries each person's COUNT of
+     rated cards, never which or how. A box is filled per rated card — in draw
+     order, which says nothing about which games they were — and the count
+     beside it says the same in words. */
   const peopleEl = root.querySelector('#lvPeople');
   /* The list's own count (#1574): how many of the people above have voted.
      Rendered for every design and shown by the ones that do not compose a
@@ -212,22 +211,26 @@ function showSessionLobby(round, session, handedOn, dealt) {
   const rowOf = new Map();
   people.forEach((p) => {
     const done = voted.has(p.id);
+    const rated = done ? games.length : Math.min(progress[p.id] || 0, games.length);
     // aria-hidden: the state line and the count already carry this in words, so
     // announcing N boxes per person would triple the reading of the list for
     // nothing. The boxes are the glanceable form of a fact already spoken.
-    const dots = games.map(() => `<span class="live-person__dot${done ? ' is-done' : ''}">
-          <i class="ti ${done ? 'ti-check' : 'ti-hourglass'}" aria-hidden="true"></i>
+    const dots = games.map((g, i) => `<span class="live-person__dot${i < rated ? ' is-done' : ''}">
+          <i class="ti ${i < rated ? 'ti-check' : 'ti-hourglass'}" aria-hidden="true"></i>
         </span>`).join('');
+    const stateText = done ? t('lobby.voted')
+      : rated ? t('lobby.inProgress', { n: rated, total: games.length })
+        : t('lobby.waiting');
     const chip = h(`<div class="live-person${done ? ' is-voted' : ''}">
         <span class="live-person__avatar" style="background:${personColor(round, p)}">${avatarFace(initials(p.name), { userId: p.userId })}</span>
         <span class="live-person__name">${esc(personLabel(p))}</span>
         <span class="live-person__state">
           <i class="ti ${done ? 'ti-check' : 'ti-hourglass'}" aria-hidden="true"></i>
-          ${esc(t(done ? 'lobby.voted' : 'lobby.waiting'))}
+          ${esc(stateText)}
         </span>
         <span class="live-person__dots" aria-hidden="true">${dots}</span>
         <span class="live-person__progress">${esc(t('lobby.progress', {
-          n: done ? games.length : 0,
+          n: rated,
           total: games.length,
         }))}</span>
       </div>`);
@@ -262,15 +265,24 @@ function showSessionLobby(round, session, handedOn, dealt) {
   // Write one person's column, then come back here with the server's own view of
   // who has voted. Refetched rather than patched locally: other people have been
   // voting on their own devices while this one was busy.
-  const voteFor = (person, skipIntro) => {
-    startVoting(round, session, games, [person], {
+  //
+  // Every tap is saved as it happens (#1891), through one serialised sender so
+  // two taps can never land out of order; the final „Absenden" only waits for
+  // the last one. A person who already rated some cards resumes at the first
+  // one they have not — the server says WHICH, never what they gave.
+  const voteFor = async (person, skipIntro) => {
+    const path = `/api/rounds/${round.id}/sessions/${session.id}/votes/${person.id}`;
+    let ratedIds = [];
+    if ((session.voteProgress || {})[person.id]) {
+      try { ({ ratedIds } = await api('GET', path)); } catch { /* start from the first card */ }
+    }
+    const sync = createVoteSync((column) => api('POST', path, { votes: column }));
+    startVoting(round, session, unratedGames(games, ratedIds), [person], {
       skipIntro,
+      onRate: (pid, column) => sync.push(column),
       saveVotes: async (votes) => {
-        await api(
-          'POST',
-          `/api/rounds/${round.id}/sessions/${session.id}/votes/${person.id}`,
-          { votes: votes[person.id] || {} }
-        );
+        sync.push(votes[person.id] || {});
+        await sync.flush();
       },
       onSaved: async () => {
         const fresh = await fetchRoundFresh(round.id);
@@ -569,8 +581,11 @@ function showSessionLobby(round, session, handedOn, dealt) {
       if (s.done) { stopLobbyPoll(); return showResults(fresh, s, sessionGames(fresh, s), true); }
       // Re-render only on a real change: an unconditional rebuild every 5s would
       // fight the user's scroll position and drop focus for no reason.
-      const before = (session.votedIds || []).join(',');
-      const after = (s.votedIds || []).join(',');
+      // Progress counts too (#1891): a tap on another device moves „1 von 3"
+      // to „2 von 3" without anyone's vote being complete.
+      const sig = (x) => `${(x.votedIds || []).join(',')}|${JSON.stringify(x.voteProgress || {})}`;
+      const before = sig(session);
+      const after = sig(s);
       // `handedOn` rides along: somebody else's vote landing must not silently
       // drop the "next person" button out from under the device that is
       // mid-hand-over. Whoever it names may now have voted, which the re-render

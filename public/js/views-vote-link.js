@@ -193,7 +193,8 @@ function renderVoteLinkClaim(token, ballot) {
     const btn = h(`<button class="btn live-vote__hotseat-btn">
         <span class="live-person__avatar live-person__avatar--sm" style="background:${voteLinkColor(person)}">${esc(initials(person.name))}</span>
         ${esc(personLabel(person))}
-        ${person.hasVoted ? `<span class="live-person__state"><i class="ti ti-check" aria-hidden="true"></i> ${esc(t('lobby.voted'))}</span>` : ''}
+        ${person.hasVoted ? `<span class="live-person__state"><i class="ti ti-check" aria-hidden="true"></i> ${esc(t('lobby.voted'))}</span>`
+    : person.ratedCount ? `<span class="live-person__state"><i class="ti ti-hourglass" aria-hidden="true"></i> ${esc(t('lobby.inProgress', { n: person.ratedCount, total: ballot.games.length }))}</span>` : ''}
       </button>`);
     btn.addEventListener('click', async () => {
       // Overwriting somebody's column is allowed — the server takes the same
@@ -208,7 +209,15 @@ function renderVoteLinkClaim(token, ballot) {
           confirmLabel: t('common.overwrite'),
         })) return;
       setVoteLinkClaim(token, person.id);
-      renderVoteLinkCards(token, ballot, person);
+      // A run left half-way (#1891) carries on at the first unrated card. The
+      // server names this person's rated games — ids only, never the ratings.
+      let ratedIds = [];
+      if (person.ratedCount && !person.hasVoted) {
+        try {
+          ({ ratedIds } = await api('GET', `/api/vote/${encodeURIComponent(token)}/votes/${encodeURIComponent(person.id)}`));
+        } catch { /* start from the first card */ }
+      }
+      renderVoteLinkCards(token, ballot, person, ratedIds);
     });
     list.appendChild(btn);
   });
@@ -223,9 +232,12 @@ function renderVoteLinkClaim(token, ballot) {
    handover screen between them).
    After the last card, the same review step as the wizard's (vote-review.js,
    #1434) — only its „Absenden" submits. */
-function renderVoteLinkCards(token, ballot, person) {
-  const games = ballot.games;
+function renderVoteLinkCards(token, ballot, person, ratedIds) {
+  const games = unratedGames(ballot.games, ratedIds);
   const votes = {};
+  const columnPath = `/api/vote/${encodeURIComponent(token)}/votes/${encodeURIComponent(person.id)}`;
+  // Every tap is saved as it happens (#1891), one request at a time.
+  const sync = createVoteSync((column) => api('POST', columnPath, { votes: column }));
   let idx = 0;
   // The same beat as the wizard's card, from the same file (#1168): a rating
   // tap advances after a short lock, so this surface costs one tap per game
@@ -351,6 +363,7 @@ function renderVoteLinkCards(token, ballot, person) {
         // the reason both cards take their beat from one file (#1168).
         if (advance.locked) return;
         votes[game.id] = { rating: n };
+        sync.push(votes);
         // Re-render first so the beat is spent showing the choice at its
         // traffic-light fill; that frame is the acknowledgement.
         render();
@@ -394,7 +407,11 @@ function renderVoteLinkCards(token, ballot, person) {
     submitting = true;
     let saved;
     try {
-      saved = await api('POST', `/api/vote/${encodeURIComponent(token)}/votes/${encodeURIComponent(person.id)}`, { votes });
+      // The whole column once more, through the same queue as the taps, so it
+      // lands after every one of them; its answer says whether the seat is an
+      // account's.
+      sync.push(votes);
+      saved = await sync.flush();
     } catch {
       // The likeliest failure by far is that someone closed the voting while this
       // person was rating, which the server answers as an unusable link. Showing

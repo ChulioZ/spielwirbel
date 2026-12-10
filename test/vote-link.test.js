@@ -125,12 +125,24 @@ test('the ballot carries the games, the participants and their voted flags', asy
   assert.deepEqual(res.body.people.map((p) => p.hasVoted), [false, false]);
   assert.deepEqual(res.body.people.map((p) => p.guest), [false, false]);
 
-  // After one column lands, only that person flips.
+  assert.deepEqual(res.body.people.map((p) => p.ratedCount), [0, 0]);
+
+  // One card of two is PROGRESS, not a vote (#1891): the count moves, the flag
+  // does not — the flag is what hands the phone on and closes the vote.
   await request(app)
     .post(`/api/vote/${token}/votes/${alice.id}`)
     .send({ votes: { [a.id]: { rating: 4 } } });
+  const partial = await request(app).get(`/api/vote/${token}`);
+  assert.deepEqual(partial.body.people.map((p) => p.hasVoted), [false, false]);
+  assert.deepEqual(partial.body.people.map((p) => p.ratedCount), [1, 0]);
+
+  // The second card completes the column; only that person flips.
+  await request(app)
+    .post(`/api/vote/${token}/votes/${alice.id}`)
+    .send({ votes: { [b.id]: { rating: 2 } } });
   const after = await request(app).get(`/api/vote/${token}`);
   assert.deepEqual(after.body.people.map((p) => p.hasVoted), [true, false]);
+  assert.deepEqual(after.body.people.map((p) => p.ratedCount), [2, 0]);
 });
 
 // The reason lib/session-votes.js exists at all, re-asserted on the one surface
@@ -304,11 +316,15 @@ test('a link vote is sanitized: unknown games dropped, stray keys refused', asyn
 });
 
 test('a link vote is logged as the person\'s own, naming no account', async () => {
-  const { round, a, session, token } = await setup();
+  const { round, a, b, session, token } = await setup();
   const [alice] = round.members;
+  // Two taps, as the client now sends them (#1891): only the completing one logs.
   await request(app)
     .post(`/api/vote/${token}/votes/${alice.id}`)
     .send({ votes: { [a.id]: { rating: 4 } } });
+  await request(app)
+    .post(`/api/vote/${token}/votes/${alice.id}`)
+    .send({ votes: { [a.id]: { rating: 4 }, [b.id]: { rating: 3 } } });
 
   const stored = sessionOf(await getRound(round.id), session.id);
   const voted = stored.events.filter((e) => e.type === 'voted');
@@ -453,7 +469,7 @@ test('a closed session refuses a link write', async () => {
 // session id from the request — would let one link reach the round's other
 // sessions, which is a whole evening's votes rather than one.
 test('a token reaches exactly its own session, not the round\'s others', async () => {
-  const { round, a, session, token } = await setup();
+  const { round, a, b, session, token } = await setup();
   const [alice] = round.members;
 
   // A second per-device session in the SAME round, with its own link.
@@ -469,7 +485,7 @@ test('a token reaches exactly its own session, not the round\'s others', async (
   // Writing through the FIRST token lands in the first session only.
   await request(app)
     .post(`/api/vote/${token}/votes/${alice.id}`)
-    .send({ votes: { [a.id]: { rating: 5 } } });
+    .send({ votes: { [a.id]: { rating: 5 }, [b.id]: { rating: 1 } } });
 
   const fresh = await getRound(round.id);
   assert.ok(sessionOf(fresh, session.id).votedIds.includes(alice.id));

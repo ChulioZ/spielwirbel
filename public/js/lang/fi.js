@@ -1467,6 +1467,8 @@ I18N.fi = {
   'lobby.subOne': '{n} peli arvottu. Kun kaikki ovat äänestäneet, finaali alkaa.',
   'lobby.voted': 'äänesti',
   'lobby.waiting': 'odottaa',
+  // #1891: a voter who has rated some of the cards, not all
+  'lobby.inProgress': 'kesken, {n}/{total}',
   'lobby.voteNow': 'Äänestä nyt',
   'lobby.yourVoteIn': 'Äänesi on kirjattu. Odotetaan muita.',
   'lobby.hereLabel': 'Äänestä tällä laitteella',

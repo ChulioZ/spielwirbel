@@ -146,7 +146,11 @@ test('submitting sends only the claimed person\'s ratings, then shows the thank-
   await beat(dom);
   await sendReview(dom);                        // …whose „Absenden" finishes (#1434)
 
-  const post = calls.find((c) => c.method === 'POST');
+  // Each tap saved the column so far (#1891); the LAST write is the submission
+  // and carries the whole column.
+  const postsMade = calls.filter((c) => c.method === 'POST');
+  assert.ok(postsMade.length > 1, 'the taps were not saved as they happened');
+  const post = postsMade.at(-1);
   assert.ok(post, 'the votes were never submitted');
   assert.equal(post.url, '/api/vote/tok-4/votes/m1');
   // Round-tripped through JSON: the payload was built inside the vm context, so
