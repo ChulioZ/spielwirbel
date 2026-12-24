@@ -209,6 +209,8 @@ function resolveRoute(pathname) {
   // A round invite link (#1515). The screen handles both states itself — the
   // confirmation for an account, the way to sign in for everyone else.
   if (parts[0] === 'join' && parts[1]) return () => showJoinLink(safeDecodeSegment(parts[1]));
+  // An AI app asking for access to the account (#1898), both states like /join.
+  if (parts[0] === 'connect' && parts[1]) return () => showConnect(safeDecodeSegment(parts[1]));
   // The account's price watches (#680) — guarded in the view, like /inbox.
   if (parts[0] === 'preisalarme') return () => showPriceWatches();
   // The weekly quiz (#743) — guarded in the view, like /preisalarme. Its public

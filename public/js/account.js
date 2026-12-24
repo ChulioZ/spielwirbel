@@ -126,6 +126,8 @@ async function bootApp() {
     // would not say why — the link's screen explains it and parks itself in
     // pendingPath when the visitor chooses to sign in.
     if (isJoinLinkRoute(path)) return routeTo(path);
+    // An AI app asking for access (#1898): the invite link's reason, word for word.
+    if (isConnectRoute(path)) return routeTo(path);
     pendingPath = path;
     // routeTo() rather than showLogin() directly: it sets `routing`, which makes
     // the login screen's syncUrl REPLACE the deep link's history entry instead

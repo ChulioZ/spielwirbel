@@ -93,6 +93,9 @@ const GLOBAL_DISPOSITION = {
   // push service's origin only — the endpoint and keys are a capability.
   push_subscriptions: { erase: true, export: true },
   push_mutes: { erase: true, export: true },
+  // #1898: connected AI apps. Exported by name, scope and dates only — never an id
+  // or a token hash. Rows of no account (clients, pending consents) age out.
+  oauth_records: { erase: true, export: true },
   quiz_rounds: {
     erase: false,
     export: false,
@@ -259,6 +262,7 @@ if (!process.env.DATABASE_URL) {
       direct_message_reads: 'directMessageReads',
       push_subscriptions: 'pushSubscriptions',
       push_mutes: 'pushMutes',
+      oauth_records: 'connectedApps',
     };
     for (const [table, d] of Object.entries(GLOBAL_DISPOSITION)) {
       if (!d.export) continue;
@@ -315,6 +319,11 @@ if (!process.env.DATABASE_URL) {
       keys: { p256dh: 'BPp256dhprobekey0000', auth: 'authprobe00' }, locale: 'de', createdAt: now,
     });
     await repo.setPushMute(uid, `round:${round.id}`, true);
+    // #1898: a connected AI app.
+    await repo.putOauthRecord({
+      kind: 'Grant', id: 'erase-probe', grantId: 'erase-probe', userId: uid, clientId: 'c',
+      data: { clientName: 'Probe', scopes: ['read'], payload: {} }, createdAt: now,
+    });
 
     // Every fixture landed — otherwise the counts below are all zero before the
     // erase and the whole test passes against an eraseAccount that does nothing.

@@ -27,7 +27,7 @@
  * See .claude/rules/frontend-build-cache-busting.md.
  */
 
-const CACHE = 'spielwirbel-shell-v593';
+const CACHE = 'spielwirbel-shell-v594';
 
 // Everything the app needs to boot offline. Kept in sync with the <script>/<link>
 // order in index.html; each entry must be a real, servable path or install fails
@@ -312,6 +312,7 @@ const SHELL = [
   '/js/views-session-forest.js',
   '/js/views-vote-link.js',
   '/js/views-join.js',
+  '/js/views-connect.js',
   '/js/views-price-watches.js',
   '/js/views-quiz.js',
   '/js/views-inbox.js',

@@ -11827,6 +11827,16 @@ kbd {
 .join__note { margin: 12px 0 0; }
 .join__actions { margin-top: 20px; }
 
+/* The consent screen an AI app's sign-in lands on (#1898). */
+.connect__scopes { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.connect__scope { display: flex; align-items: flex-start; gap: 12px; }
+.connect__scope > .ti { flex: 0 0 22px; font-size: var(--text-xl); line-height: 1.2; }
+.connect__scope input { flex: 0 0 22px; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--brand); }
+.connect__hint { display: block; }
+.connect__note { margin: 16px 0 0; overflow-wrap: anywhere; }
+.connect__actions { margin-top: 20px; }
+.connect h1 { overflow-wrap: anywhere; }
+
 /* Price watches (#680). The control sits under the price box it watches; the
    list is ordinary .ds-rows whose actions wrap under the text on a phone. */
 .gd-watch__state { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }

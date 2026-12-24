@@ -110,6 +110,9 @@ lib/
     push-subscriptions-json.js     web push devices + per-thread mutes
     push-subscriptions-postgres.js (#1785): global, keyed by account — one
                      module per backend, spread into json.js / postgres.js
+    oauth-json.js    the OAuth store (#1898): registered AI apps, pending
+    oauth-postgres.js requests, grants and hashed codes/tokens — global, one
+                     module per backend, spread into json.js / postgres.js
     import-copy.js   what travels when a new round imports another round's
                      games (#921) — shared by both backends so a copy carries
                      the same fields whichever one is running
@@ -401,6 +404,11 @@ lib/
                      the VAPID vars; sends a thread's name and one fixed line,
                      never the text; collapses an unread burst, deletes a
                      subscription the push service answers 404/410 for
+  oauth/             the OAuth authorization server in front of /mcp (#1898)
+    index.js         oidc-provider configured down to code + PKCE for public
+                     clients; approve / deny, token check, revoke-all, purge
+    adapter.js       its storage adapter: hashes every credential, consumes
+                     a code or refresh token exactly once
   legal.js           server-rendered Impressum / privacy policy /
                      Nutzungsbedingungen in DE + EN (issues #134/#140)
   account-design.js  which design an account wears (resolved against the
@@ -505,6 +513,15 @@ lib/
                                              status + key, subscribe / unsubscribe,
                                              per-thread mutes; endpoints only on a
                                              known push service)
+    connected-apps.js /api/account/connected-apps (#1898: the consent decision
+                                             of a pending AI-app request; list and
+                                             revoke connected apps)
+    oauth.js         /oauth/*, /.well-known/oauth-* (#1898: metadata, client
+                                             registration, authorize, token,
+                                             revoke; 404 unless ACCOUNTS_ENABLED)
+    mcp.js           /mcp                   (#1898: the endpoint an AI client
+                                             calls; bearer guard for our own
+                                             OAuth tokens only)
     friends.js       /api/account/friends   (friendships + Freundeskreis feed:
                                              send / accept / decline / unfriend,
                                              list, feed paged by ?before= (#325, #1357) —
@@ -1355,6 +1372,8 @@ public/
                      landing page's playable sample question (#743)
     views-join.js    the /join/:token screen (#1515): „join this round?" for an
                      account, the way to sign in for everyone else
+    views-connect.js the /connect/:id consent screen for an AI app and Konto's
+                     „Verbundene Apps" section (#1898)
     views-inbox.js   per-user notification inbox (#207; accounts mode only)
     views-news.js    the pulled „Was ist neu" screen at /neu, reached from the
                      account menu; opening it marks the entries seen (#741)

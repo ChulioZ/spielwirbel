@@ -155,6 +155,11 @@ async function showAccount() {
   app.appendChild(h(`<h2 class="konto-section__h">${esc(t('konto.passkey.title'))}</h2>`));
   app.appendChild(buildPasskeySection());
 
+  // The AI apps with access to the account (#1898), beside the other ways in.
+  // Below the demo return: a demo cannot connect one.
+  app.appendChild(h(`<h2 class="konto-section__h">${esc(t('konto.apps.title'))}</h2>`));
+  app.appendChild(buildConnectedAppsSection());
+
   // Last, and visually separated: the one irreversible thing on this screen
   // (#419). A demo returned above — its erasure is „Demo beenden“ in the account
   // menu, and it holds no password to re-authenticate with anyway.

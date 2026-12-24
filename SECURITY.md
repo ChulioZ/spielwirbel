@@ -61,6 +61,15 @@ Security issues especially relevant given the current architecture:
   the other side's message, reaching it at all from a guest-demo account, or
   learning whether two other accounts ever talked is in scope, as is anything
   the round chat bullet above names.
+- **Connecting AI apps** (#1898: `/oauth/*`, `/.well-known/oauth-*`, `/mcp` and
+  `/api/account/connected-apps`). The first three are reachable without an
+  account. In scope: getting a token without the account holder approving that app
+  in their own browser, a code or token that works twice or after it was revoked,
+  a code reaching an address the app did not register, a token doing more than was
+  approved, an `/mcp` token opening `/api` or a web session opening `/mcp`, one
+  account's token reading another's data, and a code or token in the logs. That
+  anyone can register an app, and choose the name it shows, is by design: the
+  consent screen also shows where the answer goes.
 - **The weekly quiz's answer key** (#743). `GET /api/quiz/sample` is public by
   design: one teaser question, without its answer, from games the week's scored
   questions do not use. Reading the answer to a **scored** question before

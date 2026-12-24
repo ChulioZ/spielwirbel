@@ -1,0 +1,40 @@
+---
+paths:
+  - "lib/oauth/**"
+  - "lib/routes/oauth.js"
+  - "lib/routes/connected-apps.js"
+  - "lib/routes/mcp.js"
+  - "lib/repo/oauth-*.js"
+  - "public/js/views-connect.js"
+---
+# The OAuth server in front of /mcp (#1898) — what is ours and what is the library's
+
+`oidc-provider` does the protocol. What it does **not** do, and we must keep:
+
+- **`consume()` must be atomic.** The library reads a code, then marks it used, as
+  two steps; two simultaneous requests would both get tokens. `adapter.js` throws
+  `InvalidGrant` for the loser, backed by a conditional write in both backends.
+- **The interaction cookie ties a decision to the browser that started it.** The
+  consent API is Bearer-authenticated (so no CSRF), but without the cookie check
+  an attacker could start a request, send the `/connect/<uid>` link to someone
+  signed in, and collect the code. Never let `requests/:uid` work on the uid alone.
+- **Revoking deletes the grant AND its tokens; `verifyMcpToken` still re-reads the
+  grant.** That read covers a refresh in flight during the disconnect, which can
+  write a fresh token after the deletion. Don't drop it as redundant.
+- **Registration is rebuilt, routes are an allowlist.** Never pass a client's
+  metadata or an unknown path on to the library.
+- **The app's own name is hostile text.** It is stripped of control and bidi
+  characters, and shown next to the redirect host, the part a stranger can't fake.
+- **`write` is the account holder's tick, not the client's ask.** A client that
+  follows our 401 asks for `read` only, so both scopes are always up for decision;
+  the ask only pre-ticks the box.
+
+Anything that ends sessions must also call `oauth.revokeAllFor(userId)`.
+
+The library is ESM-only and loaded through `import()`; it is built once per
+issuer + secret. Its session cookie is stripped on purpose: no session is kept, so
+every connection needs a decision.
+
+**Related:** `.claude/rules/accounts-mode-gate.md`,
+`.claude/rules/trust-proxy-is-a-hop-count.md`,
+`.claude/rules/security-middleware.md`.
