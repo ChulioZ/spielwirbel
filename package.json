@@ -46,7 +46,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "esbuild": "0.28.2",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "espree": "^11.2.0",
     "fflate": "0.8.4",
     "globals": "^17.15.0",
