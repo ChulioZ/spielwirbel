@@ -24,13 +24,13 @@
     "session-cost": "node scripts/session-cost.js"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1190.0",
-    "@simplewebauthn/server": "^14.1.0",
+    "@aws-sdk/client-s3": "^3.1195.0",
+    "@simplewebauthn/server": "^14.2.1",
     "argon2": "^0.45.3",
     "compression": "^1.8.2",
     "express": "^5.3.0",
-    "express-rate-limit": "^8.7.5",
-    "helmet": "^8.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
     "knex": "^3.3.0",
     "multer": "^2.5.0",
@@ -47,7 +47,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "esbuild": "0.28.2",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "espree": "^11.2.0",
     "fflate": "0.8.4",
     "globals": "^17.15.0",
