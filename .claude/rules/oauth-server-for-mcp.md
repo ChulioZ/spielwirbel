@@ -52,6 +52,10 @@ Anything that ends sessions must also call `oauth.revokeAllFor(userId)`.
   succeeded makes the model create it twice.
 - **Never let a tool guess a person.** An unknown or ambiguous name is a refusal
   listing the candidates with ids.
+- **`cast_vote` takes no person.** The app's vote route accepts any seat's column
+  (one phone goes round the table); an AI app speaks for its account only, so the
+  seat is `ownSeat(ctx.userId)`. No tool returns a rating of a running vote, and
+  the draw's silently dropped filters are reported (`filtersNotApplied`).
 - **Batches are refused** (`lib/routes/mcp.js`): one request with hundreds of calls
   would cost the account's limit a single unit.
 - **`/mcp` is outside the global limiter** and brings its own two. Per IP, only

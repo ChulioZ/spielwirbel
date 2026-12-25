@@ -2239,7 +2239,7 @@ I18N.en = {
   'connect.read': 'See your rounds',
   'connect.readHint': 'Games, sessions, ratings and the names of the people in them.',
   'connect.write': 'Add and change things',
-  'connect.writeHint': 'Add and edit games and log past sessions. The app can never delete anything.',
+  'connect.writeHint': 'Add and edit games, start and log sessions, and vote for you. The app can never delete anything.',
   'connect.host': 'Your answer goes to {host}. Only continue if you just started this connection yourself.',
   'connect.local': 'The request comes from a program on this device ({host}). Only continue if you just started it yourself.',
   'connect.privacy': 'What the app does with this data is up to its provider. You can end the connection at any time in your account.',

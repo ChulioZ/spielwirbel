@@ -2128,7 +2128,7 @@ I18N.fi = {
   'connect.read': 'Nähdä ryhmäsi',
   'connect.readHint': 'Pelit, sessiot, arviot ja niissä olevien ihmisten nimet.',
   'connect.write': 'Lisätä ja muuttaa',
-  'connect.writeHint': 'Lisätä ja muokata pelejä ja kirjata menneitä sessioita. Sovellus ei voi koskaan poistaa mitään.',
+  'connect.writeHint': 'Lisätä ja muokata pelejä, aloittaa ja kirjata sessioita ja äänestää puolestasi. Sovellus ei voi koskaan poistaa mitään.',
   'connect.host': 'Vastauksesi lähetetään osoitteeseen {host}. Jatka vain, jos aloitit yhdistämisen juuri itse.',
   'connect.local': 'Pyyntö tulee tällä laitteella olevasta ohjelmasta ({host}). Jatka vain, jos käynnistit sen juuri itse.',
   'connect.privacy': 'Sovelluksen tarjoaja päättää, mitä näillä tiedoilla tehdään. Voit katkaista yhteyden milloin tahansa tililläsi.',
