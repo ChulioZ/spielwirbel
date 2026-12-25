@@ -135,13 +135,8 @@ function renderSessionLog(round, session, { collapsed } = {}) {
    is left; with it the tap count is back to roughly one per person, and the one
    real cost of unifying the flows is paid down. It degrades on its own: with
    nobody left there is no next person, and „Abstimmung beenden" is already the
-   leading action in that state.
-
-   `dealt` is true only on the one arrival straight from „Loswirbeln" (#1200,
-   T10.2): Der Tisch deals each person's boxes out as the drawn games laid on
-   the table, and Ocean sinks its bubbles into place (#1221, O10.1). Deliberately NOT carried into `currentView` or the poll's
-   re-render — a language switch or someone else's vote is not a draw. */
-function showSessionLobby(round, session, handedOn, dealt) {
+   leading action in that state. */
+function showSessionLobby(round, session, handedOn) {
   currentView = () => showSessionLobby(round, session, handedOn);
   // Arriving here always ends any wizard: either we just came out of one, or we
   // never had one. Leaving it registered would let it swallow the next Back.
@@ -176,7 +171,6 @@ function showSessionLobby(round, session, handedOn, dealt) {
       <div class="live-vote__people" id="lvPeople"></div>
       <div class="live-vote__actions" id="lvActions"></div>
     </div>`);
-  if (dealt && (designIs('tisch') || oceanWorn())) root.setAttribute('data-dealt', '');
   // Who has a little more say tonight (#1830), said once under the heading.
   const boost = voteBoostNote(round, session);
   if (boost) root.querySelector('.page-head').appendChild(boost);
@@ -186,23 +180,19 @@ function showSessionLobby(round, session, handedOn, dealt) {
   // while the session is open (lib/session-votes.js) and this screen is exactly
   // why: it has to show progress without revealing a single rating.
   //
-  /* The two extra children are Der Tisch's row form (T4.3/T6.5), hidden under
-     Klassisch until a design asks for them — the same shape #1191 used.
-
-     Since #1891 every tap is saved, so the middle state („wertet gerade", two
-     of three filled) is real: `voteProgress` carries each person's COUNT of
-     rated cards, never which or how. A box is filled per rated card — in draw
-     order, which says nothing about which games they were — and the count
-     beside it says the same in words. */
+  /* Since #1891 every tap is saved, so the middle state („wertet gerade, 5 von
+     10") is real: `voteProgress` carries each person's COUNT of rated cards,
+     never which or how. The state line is the only place it is said — the row of
+     symbols per game and the second count beside it went with #1916. */
   const peopleEl = root.querySelector('#lvPeople');
   /* The list's own count (#1574): how many of the people above have voted.
      Rendered for every design and shown by the ones that do not compose a
      count of their own — Klassisch, Der Tisch and Ocean; Die Brücke, Das
      Programmheft and Forest each head their list with theirs, so this one
-     stays hidden there (the #1191 shape, like the row's dots below). */
+     stays hidden there (the #1191 shape). */
   const votedCount = people.filter((p) => voted.has(p.id)).length;
-  // Its own key rather than `lobby.progress`: Der Tisch and Ocean show that one
-  // on every row as a count of GAMES, and the two read identically otherwise.
+  // Its own key rather than `lobby.progress`: this one says „abgestimmt", since a
+  // half-rated person is not in it.
   peopleEl.appendChild(h(`<p class="live-vote__count">${esc(t('lobby.votedCount', {
     n: votedCount,
     total: people.length,
@@ -212,27 +202,18 @@ function showSessionLobby(round, session, handedOn, dealt) {
   people.forEach((p) => {
     const done = voted.has(p.id);
     const rated = done ? games.length : Math.min(progress[p.id] || 0, games.length);
-    // aria-hidden: the state line and the count already carry this in words, so
-    // announcing N boxes per person would triple the reading of the list for
-    // nothing. The boxes are the glanceable form of a fact already spoken.
-    const dots = games.map((g, i) => `<span class="live-person__dot${i < rated ? ' is-done' : ''}">
-          <i class="ti ${i < rated ? 'ti-check' : 'ti-hourglass'}" aria-hidden="true"></i>
-        </span>`).join('');
     const stateText = done ? t('lobby.voted')
       : rated ? t('lobby.inProgress', { n: rated, total: games.length })
         : t('lobby.waiting');
     const chip = h(`<div class="live-person${done ? ' is-voted' : ''}">
         <span class="live-person__avatar" style="background:${personColor(round, p)}">${avatarFace(initials(p.name), { userId: p.userId })}</span>
-        <span class="live-person__name">${esc(personLabel(p))}</span>
-        <span class="live-person__state">
-          <i class="ti ${done ? 'ti-check' : 'ti-hourglass'}" aria-hidden="true"></i>
-          ${esc(stateText)}
+        <span class="live-person__who">
+          <span class="live-person__name">${esc(personLabel(p))}</span>
+          <span class="live-person__state">
+            <i class="ti ${done ? 'ti-check' : 'ti-hourglass'}" aria-hidden="true"></i>
+            ${esc(stateText)}
+          </span>
         </span>
-        <span class="live-person__dots" aria-hidden="true">${dots}</span>
-        <span class="live-person__progress">${esc(t('lobby.progress', {
-          n: rated,
-          total: games.length,
-        }))}</span>
       </div>`);
     rowOf.set(p.id, chip);
     peopleEl.appendChild(chip);

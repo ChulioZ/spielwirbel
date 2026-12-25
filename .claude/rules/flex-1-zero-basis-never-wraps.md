@@ -35,6 +35,13 @@ header) puts the wrapped marks where they belong. Auto margins are resolved
 The basis is chosen so the counter („Spiel 2 von 10 · Person 1 von 4") fits on
 one line. If you retune the header's type or the count string, re-measure.
 
+**#1916 was this in five designs at once**, on the lobby's person rows, all as the
+grid form: the name in `minmax(0, 1fr)` beside an `auto` state, key or symbol
+track. The fix is the same, with one addition worth copying: name and state are
+wrapped in ONE block (`.live-person__who`) that carries the basis, so they can
+never be pulled apart or starve each other. `test/lobby-person-rows.test.js` holds
+it for every design in the registry, a future one included.
+
 ## Measure the INK, at every width, with the longest strings
 
 A box measurement reports the name's box as the column, so it can't see the

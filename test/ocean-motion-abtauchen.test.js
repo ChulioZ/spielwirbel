@@ -1,14 +1,10 @@
 'use strict';
 
 /* Ocean's motion ritual O10.1 „Abtauchen" (#1221): the Muschel opens once on
- * the press, and the lobby it opens sinks the drawn games into place.
- *
- * The same two gates as Der Tisch's T10.2 (test/tisch-motion-whirl.test.js),
- * both one-shots. The shell must open only on a press that got past the draw's
- * own guards (a refused draw that opened the shell would lie). The sink must
- * fire only on the one lobby render that comes straight from the draw — never
- * on a cold load, a language switch (`currentView`) or the poll's re-render,
- * or the lobby would pulse.
+ * the press, and only on a press that got past the draw's own guards (a refused
+ * draw that opened the shell would lie) — the gate Der Tisch's T10.2 has
+ * (test/tisch-motion-whirl.test.js). The ritual's other half sank a bubble per
+ * drawn game into each person's row; it went with the bubbles, #1916.
  *
  * The motion itself is proved in a browser by sampled computed values; the CSS
  * half pins the contract O10.4 sets: Ocean's light scheme only, inside the
@@ -57,7 +53,7 @@ async function setup(t, design, games) {
   return { dom, lobbyCalls, go: dom.app.querySelector('#go'), shell: dom.app.querySelector('.ocean-muschel') };
 }
 
-test('a draw opens the Muschel and opens the lobby for the sink — under Ocean', async (t) => {
+test('a draw opens the Muschel and opens the lobby — under Ocean', async (t) => {
   const { go, shell, lobbyCalls } = await setup(t, 'ocean');
   assert.ok(shell, 'the setup is Ocean’s');
   assert.equal(shell.classList.contains('is-diving'), false, 'the shell is at rest before the press');
@@ -65,7 +61,6 @@ test('a draw opens the Muschel and opens the lobby for the sink — under Ocean'
   assert.equal(shell.classList.contains('is-diving'), true, 'the press opens the shell');
   await flush();
   assert.equal(lobbyCalls.length, 1, 'the lobby opens as soon as the draw returns — never held for the motion');
-  assert.equal(lobbyCalls[0][3], true, 'and it is told this is the arrival from the draw');
 });
 
 test('a refused draw does not open the shell', async (t) => {
@@ -80,40 +75,12 @@ test('a refused draw does not open the shell', async (t) => {
   assert.equal(lobbyCalls.length, 0);
 });
 
-test('Klassisch has no shell to open and arrives undealt', async (t) => {
+test('Klassisch has no shell to open', async (t) => {
   const { dom, go, lobbyCalls } = await setup(t, null);
   go.click();
   await flush();
   assert.equal(dom.app.querySelector('.is-diving'), null);
-  assert.equal(lobbyCalls[0][3], false);
-});
-
-async function lobby(t, design, dealt) {
-  const dom = loadApp({ locale: 'de' });
-  t.after(() => dom.close());
-  dom.set('api', async () => roundFixture());
-  dom.set('isLoggedIn', () => true);
-  dom.set('currentUserId', () => ME);
-  if (design) dom.call('applyDesign', design);
-  await dom.call('showSessionLobby', roundFixture(), sessionFixture(), false, dealt);
-  return dom;
-}
-const sunk = (dom) => dom.app.querySelector('.live-vote--ocean[data-dealt]');
-
-test('the lobby sinks the drawn games only on the arrival from the draw', async (t) => {
-  const fresh = await lobby(t, 'ocean', true);
-  assert.ok(sunk(fresh), 'straight from „Abtauchen": the sink is armed');
-  assert.equal(fresh.app.querySelectorAll('.live-vote--ocean[data-dealt] .live-person__dot').length, 6,
-    'two people, three drawn games each — the bubbles that sink');
-
-  await fresh.run('currentView()');
-  assert.equal(sunk(fresh), null, 'a re-render (language switch) must not sink them again');
-
-  const cold = await lobby(t, 'ocean', undefined);
-  assert.equal(sunk(cold), null, 'a cold load (router, ticket, poll) does not sink');
-
-  const klassisch = await lobby(t, null, true);
-  assert.equal(klassisch.app.querySelector('.live-vote[data-dealt]'), null, 'Klassisch never carries the attribute');
+  assert.equal(lobbyCalls.length, 1);
 });
 
 /* ---------------------------------------------------------- the CSS contract */
@@ -140,8 +107,6 @@ function keyframes(name) {
 const CURVE = 'cubic-bezier\\(0\\.2, 0\\.8, 0\\.3, 1\\)';
 for (const [name, selector, timing] of [
   ['ocean-shell-open', `${GATE}.ocean-muschel.is-diving .setup-panel`, new RegExp(`ocean-shell-open 420ms ${CURVE}`)],
-  ['ocean-sink', `${GATE}.live-vote--ocean[data-dealt] .live-person__dot`,
-    new RegExp(`ocean-sink 520ms ${CURVE} calc\\(var\\(--sink-i, 0\\) \\* 120ms\\) backwards`)],
 ]) {
   test(`${name}: Ocean's light scheme only, inside the motion gate, O10's curve, no end frame`, () => {
     const users = rulesOf(OCEAN_CSS).filter(([, b]) => new RegExp(`animation[-a-z]*:[^;]*${name}`).test(b));
@@ -159,11 +124,3 @@ for (const [name, selector, timing] of [
     assert.doesNotMatch(frames, /(^|[\s}])(to|100%)\s*\{/, 'no end frame: it ends on the rest state');
   });
 }
-
-test('the sink stagger is O10.1’s 0 / 120 / 240ms and lands by 900ms', () => {
-  const caps = motionRules.filter(([s]) => /\.live-person__dot:nth-child/.test(s));
-  const steps = caps.map(([, b]) => Number(/--sink-i:\s*(\d+)/.exec(b)[1]));
-  assert.deepEqual(steps, [1, 2]);
-  assert.ok(caps.some(([s]) => /nth-child\(n \+ 3\)/.test(s)), 'the third and every later bubble share the last step');
-  assert.ok(520 + Math.max(...steps) * 120 <= 900);
-});

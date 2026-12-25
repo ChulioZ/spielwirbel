@@ -3875,13 +3875,13 @@
   color: var(--ink-soft);
 }
 /* A row: the ring, the name over the state word, and the „Für …" key at the
-   end (F6.5). From 768 the state is a chip beside the name (F4.5). */
+   end (F6.5). From 768 the state is a chip beside the name (F4.5). The row wraps
+   (#1916), so a key that does not fit takes a line of its own; the block's real
+   basis is what lets it, since `flex: 1` would never wrap and squeeze the name
+   instead (.claude/rules/flex-1-zero-basis-never-wraps.md). */
 :root[data-design="forest"]:not([data-scheme="dark"]) .live-vote--forest .live-person {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: "ring name key" "ring state key";
-  align-items: center;
-  column-gap: 10px;
+  flex-wrap: wrap;
+  gap: 6px 10px;
   min-height: 56px;
   padding: 6px 0;
   border: 0;
@@ -3889,8 +3889,12 @@
   border-radius: 0;
   background: none;
 }
+:root[data-design="forest"]:not([data-scheme="dark"]) .live-vote--forest .live-person__who {
+  display: grid;
+  flex: 1 1 9.5rem;
+  min-width: 0;
+}
 :root[data-design="forest"]:not([data-scheme="dark"]) .live-vote--forest .live-person .live-person__avatar {
-  grid-area: ring;
   width: 40px;
   height: 40px;
   box-sizing: border-box;
@@ -3901,15 +3905,11 @@
   overflow: hidden;
 }
 :root[data-design="forest"]:not([data-scheme="dark"]) .live-vote--forest .live-person__name {
-  grid-area: name;
-  align-self: end;
   font-size: var(--text-md);
   font-weight: 800;
   color: var(--ink);
 }
 :root[data-design="forest"]:not([data-scheme="dark"]) .live-vote--forest .live-person__state {
-  grid-area: state;
-  align-self: start;
   justify-self: start;
   font-size: 13px;
   font-weight: 800;
@@ -3918,7 +3918,9 @@
 :root[data-design="forest"]:not([data-scheme="dark"]) .live-vote--forest .live-person.is-voted .live-person__state { color: var(--brand); }
 :root[data-design="forest"]:not([data-scheme="dark"]) .live-vote--forest .live-person__state .ti { display: none; }
 :root[data-design="forest"]:not([data-scheme="dark"]) .live-vote--forest .live-person > .live-vote__hotseat-btn {
-  grid-area: key;
+  max-width: 100%;
+  margin-left: auto;
+  overflow-wrap: anywhere;
   min-height: var(--target-key);
   padding: 0 14px;
   border-radius: var(--radius-leaf-s);
@@ -4056,14 +4058,13 @@
   :root[data-design="forest"]:not([data-scheme="dark"]) .forest-lobby__count { font-size: var(--text-xl); }
   /* F4.5: name, then the state as a chip, then the key at the end. */
   :root[data-design="forest"]:not([data-scheme="dark"]) .live-vote--forest .live-person {
-    display: flex;
-    gap: 12px;
+    column-gap: 12px;
     min-height: 60px;
   }
+  :root[data-design="forest"]:not([data-scheme="dark"]) .live-vote--forest .live-person__who { display: flex; align-items: center; gap: 12px; }
   :root[data-design="forest"]:not([data-scheme="dark"]) .live-vote--forest .live-person .live-person__avatar { width: 44px; height: 44px; font-size: var(--text-sm); }
-  :root[data-design="forest"]:not([data-scheme="dark"]) .live-vote--forest .live-person__name { flex: 0 1 auto; align-self: center; font-size: 17px; }
+  :root[data-design="forest"]:not([data-scheme="dark"]) .live-vote--forest .live-person__name { flex: 0 1 auto; font-size: 17px; }
   :root[data-design="forest"]:not([data-scheme="dark"]) .live-vote--forest .live-person__state {
-    align-self: center;
     gap: 6px;
     padding: 3px 10px;
     border-radius: 12px 3px 12px 3px;
@@ -4073,7 +4074,7 @@
   }
   :root[data-design="forest"]:not([data-scheme="dark"]) .live-vote--forest .live-person.is-voted .live-person__state { background: var(--brand); color: var(--on-accent); }
   :root[data-design="forest"]:not([data-scheme="dark"]) .live-vote--forest .live-person__state .ti { display: inline-block; }
-  :root[data-design="forest"]:not([data-scheme="dark"]) .live-vote--forest .live-person > .live-vote__hotseat-btn { margin-left: auto; padding: 0 16px; font-size: 15px; }
+  :root[data-design="forest"]:not([data-scheme="dark"]) .live-vote--forest .live-person > .live-vote__hotseat-btn { padding: 0 16px; font-size: 15px; }
 }
 
 /* F4.5 from 1280: the clearing on the left (head · cards · people · this
