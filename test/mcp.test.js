@@ -19,7 +19,7 @@ const { createApp } = require('../lib/app');
 const repo = require('../lib/repo');
 const { buildRichRound } = require('./support/rich-round');
 const { makeUser, connect, RESOURCE } = require('./support/oauth-client');
-const { TOOLS } = require('../lib/mcp/tool-names');
+const { TOOLS, READ_TOOLS } = require('../lib/mcp/tool-names');
 
 const rpc = (token, body, headers = {}) => request(app).post('/mcp').set('Authorization', `Bearer ${token}`)
   .set('Accept', 'application/json, text/event-stream').set(headers).send(body);
@@ -39,7 +39,7 @@ async function call(token, name, args = {}) {
 const api = (user) => (method, path) => request(app)[method](path).set('Authorization', user.bearer);
 async function person() {
   const user = await makeUser();
-  const { tokens } = await connect(user, { write: false });
+  const { tokens } = await connect(user, { write: true });
   return { user, token: tokens.access_token, api: api(user) };
 }
 
@@ -64,8 +64,9 @@ test('a client can introduce itself, and learns every tool with its annotations'
   const { tools } = answer(await rpc(ann.token, { jsonrpc: '2.0', id: 2, method: 'tools/list' })).result;
   assert.deepEqual(tools.map((t) => t.name), TOOLS);
   for (const t of tools) {
-    assert.equal(t.annotations.readOnlyHint, true, t.name);
-    assert.equal(t.annotations.destructiveHint, false, t.name);
+    assert.equal(t.annotations.readOnlyHint, READ_TOOLS.includes(t.name), t.name);
+    // update_game replaces what is there: a client may want to ask first.
+    assert.equal(t.annotations.destructiveHint, t.name === 'update_game', t.name);
     assert.ok(t.description.length > 40 && t.inputSchema.type === 'object', t.name);
     assert.equal(t.inputSchema.additionalProperties, false, t.name);
   }
@@ -97,6 +98,11 @@ test('list_games: the active shelf by default, each filter, paging', async () =>
   assert.equal(first.total, round.games.length);
   assert.equal(new Set([...first.games, ...second.games].map((g) => g.id)).size, 4);
   assert.match((await call(ann.token, 'list_games', { roundId: round.id, tag: 'nope' })).error, /no such tag/);
+});
+
+test('playing time is the round\'s own figure where it has one, as on the shelf', async () => {
+  const { games } = await call(ann.token, 'list_games', { roundId: round.id, search: 'Brass' });
+  assert.deepEqual([games[0].minPlaytime, games[0].maxPlaytime], [60, 120]);
 });
 
 test('get_game, list_sessions and get_session tell what the app shows', async () => {
@@ -135,17 +141,24 @@ test('another tenant: every tool answers as if the round did not exist', async (
   assert.deepEqual(await call(bob.token, 'list_rounds'), { rounds: [] });
   const ids = { roundId: round.id, gameId: game('Azul').id, sessionId: round.sessions[0].id };
   const missing = { roundId: 'nope', gameId: 'x', sessionId: 'x' };
+  const add = { title: 'Mine', minPlayers: 2, maxPlayers: 4 };
+  const extra = {
+    add_game: add, update_game: { title: 'Mine' }, log_past_session: { playedOn: '2026-01-02', members: ['Ann'] },
+  };
+  const before = JSON.stringify(await repo.forTenant(ann.user.tenantId).getRound(round.id));
   const args = {
     get_round: ['roundId'], list_games: ['roundId'], get_game: ['roundId', 'gameId'],
     list_sessions: ['roundId'], get_session: ['roundId', 'sessionId'],
+    add_game: ['roundId'], update_game: ['roundId', 'gameId'], log_past_session: ['roundId', 'gameId'],
   };
   assert.deepEqual(['list_rounds', ...Object.keys(args)].sort(), [...TOOLS].sort(), 'a new tool needs its line here');
   for (const [tool, keys] of Object.entries(args)) {
-    const pick = (from) => Object.fromEntries(keys.map((k) => [k, from[k]]));
+    const pick = (from) => ({ ...extra[tool], ...Object.fromEntries(keys.map((k) => [k, from[k]])) });
     const foreign = await call(bob.token, tool, pick(ids));
     assert.match(foreign.error, /^No such round/, tool);
     assert.deepEqual(foreign, await call(bob.token, tool, pick(missing)), `${tool} tells a foreign round from a missing one`);
   }
+  assert.equal(JSON.stringify(await repo.forTenant(ann.user.tenantId).getRound(round.id)), before, 'nothing was written');
 });
 
 test('a shared round opens with its role, the owner\'s other rounds stay shut, and unsharing closes it', async () => {

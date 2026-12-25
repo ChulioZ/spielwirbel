@@ -26,12 +26,13 @@ module.exports = function mcpUsageContract(repo) {
     await call(dayAgo(7), 'get_game');
     await call(dayAgo(29), 'get_round');
     await call(dayAgo(30), 'get_round');
+    await call(dayAgo(1), 'log_past_session');
     await call(dayAgo(0), 'drop_everything');
     const now = await figures();
     const d = (k) => now[k] - before[k];
     assert.deepEqual(
       { week: d('callsWeek'), month: d('callsMonth'), total: d('callsTotal'), failed: d('failedMonth'), reads: d('readsMonth'), writes: d('writesMonth') },
-      { week: 4, month: 6, total: 7, failed: 1, reads: 6, writes: 0 },
+      { week: 5, month: 7, total: 8, failed: 1, reads: 6, writes: 1 },
     );
     const tool = (t) => now.byToolMonth[t] - before.byToolMonth[t];
     assert.deepEqual([tool('list_games'), tool('get_game'), tool('get_round')], [3, 2, 1]);
@@ -82,8 +83,11 @@ module.exports = function mcpUsageContract(repo) {
     const make = (name) => repo.createRound(owner, { name, members: ['Ann', 'Bo'], importFromRoundId: null });
     const [shared, secret] = [await make('Shared'), await make('Secret')];
     const game = await repo.createGame(owner, shared.id, { title: 'Azul', minPlayers: 2, maxPlayers: 4 });
-    const stranger = { userId: `u-${uniq()}`, repo: repo.forTenant(`t-${uniq()}`) };
-    const args = (roundId) => ({ roundId, gameId: game.id, sessionId: 'x' });
+    const own = `t-${uniq()}`;
+    const stranger = { userId: `u-${uniq()}`, tenantId: own, repo: repo.forTenant(own) };
+    const args = (roundId) => ({
+      roundId, gameId: game.id, sessionId: 'x', title: 'Mine', minPlayers: 2, maxPlayers: 4, playedOn: '2026-01-02', members: ['Bo'],
+    });
     const refused = async (ctx, tool, roundId) => assert.rejects(tools[tool].run(ctx, args(roundId)),
       (err) => err instanceof ToolError && /^No such round/.test(err.message), tool);
     const perRound = TOOLS.filter((t) => t !== 'list_rounds');
@@ -95,7 +99,16 @@ module.exports = function mcpUsageContract(repo) {
     assert.deepEqual((await tools.list_rounds.run(stranger, {})).rounds.map((r) => [r.id, r.role]), [[shared.id, 'editor']]);
     assert.equal((await tools.get_game.run(stranger, args(shared.id))).title, 'Azul');
     assert.equal((await tools.list_games.run(stranger, { roundId: shared.id })).total, 1);
+    // The writes land in the owner's round, through the app's own routes.
+    assert.equal((await tools.add_game.run(stranger, args(shared.id))).title, 'Mine');
+    assert.equal((await tools.update_game.run(stranger, { ...args(shared.id), title: 'Azul 2' })).title, 'Azul 2');
+    const logged = await tools.log_past_session.run(stranger, { ...args(shared.id), guests: ['Gus'], winners: ['Gus'] });
+    assert.deepEqual([logged.date.slice(0, 10), logged.winners], ['2026-01-02', ['Gus']]);
+    const inRound = await repo.forTenant(owner).getRound(shared.id);
+    assert.deepEqual([inRound.games.map((g) => g.title).sort(), inRound.sessions.length], [['Azul 2', 'Mine'], 1]);
     for (const tool of perRound) await refused(stranger, tool, secret.id);
+    const untouched = await repo.forTenant(owner).getRound(secret.id);
+    assert.deepEqual([untouched.games, untouched.sessions], [[], []]);
     await repo.deleteGrant(shared.id, stranger.userId);
     for (const tool of perRound) await refused(stranger, tool, shared.id);
   });

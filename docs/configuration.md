@@ -72,7 +72,10 @@ of these endpoints answer 404.
 
 A connected app can read the rounds the account can open, its own and the ones
 shared with it: `list_rounds`, `get_round`, `list_games`, `get_game`,
-`list_sessions` and `get_session`. The operator panel shows how many accounts have
+`list_sessions` and `get_session`. If the account holder ticked the box for
+changes, it can also use `add_game`, `update_game` and `log_past_session`. These
+run through the same routes as the web app, so roles, quotas and validation are
+the same; nothing can be deleted, retired or shared this way. The operator panel shows how many accounts have
 an app connected and how often each tool is called, as sums only.
 
 - Hosted clients reach you from a few shared addresses, so the two per-IP
