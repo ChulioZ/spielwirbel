@@ -43,8 +43,8 @@ claude mcp add --transport http spielwirbel https://spielwirbel.app/mcp
 ### What has been tested
 
 The server is tested with the official MCP TypeScript client against a local
-instance: registering, signing in, and calling the tools. In **Claude**, connecting
-and reading have been tried on spielwirbel.app; making changes has not. The other
+instance: registering, signing in, and calling the tools. In **Claude**, connecting,
+reading and making changes have been tried on spielwirbel.app and work. The other
 apps in the table are untested. If one does not work, please
 [open an issue](https://github.com/ChulioZ/spielwirbel/issues) naming the app.
 
