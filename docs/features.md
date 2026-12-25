@@ -495,8 +495,8 @@ What the app does, in detail. For a short overview see the
     already narrowed — the round's own **saved filters** once it has any,
     otherwise automatic ones like „unter 60 Min", „leichte Kost" …. The round's
     Einstellungen is a gear on its name. Below the stage only what a group
-    needs often: **„Zuletzt gespielt"**, which also says what Abzeichen the last
-    session brought („2 neue Abzeichen seit Catan"); **„Wie wär's mit"** (up to
+    needs often: **„Zuletzt gespielt"**, which also says how many Abzeichen that
+    session brought, if any („2 neue Abzeichen"); **„Wie wär's mit"** (up to
     three games worth playing, each with its reason — never played, not out for
     months, well liked and long overdue); one folded **„Zu tun · n"** row that
     opens to the Kümmerliste (played sessions with **no result recorded at

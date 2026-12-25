@@ -201,15 +201,15 @@ function renderStartTab(round, activeGames) {
 
   // --- „Zuletzt gespielt": the newest finished session whose chosen game still
   // exists. Ordered by `createdAt` — when it was played — so this agrees with
-  // the Chronik. It carries the last session's new Abzeichen (#1853), the one
-  // fact only the Pokale preview used to say (hubBadgeLine, views-badges.js).
+  // the Chronik. It carries the Abzeichen THIS session earned (#1853, #1913:
+  // hubBadgeLine in views-badges.js), and no line when it earned none.
   /* Ocean and Forest set „Zuletzt gespielt" and „Wie wär's mit" side by side
      under the action (O3.2) and stacked on a phone (O2.1): one wrapper, dropped
      again if neither has anything to say. */
   const pair = cols ? cols.main.appendChild(h(`<div class="${forest ? 'forest-pair' : 'ocean-pair'}"></div>`)) : null;
   const lastPlayed = newestSessionsFirst(round.sessions
     .filter((s) => s.finished && s.chosenGameId && round.games.some((g) => g.id === s.chosenGameId)))[0];
-  const badges = lastPlayed ? hubBadgeLine(round) : null;
+  const badges = lastPlayed ? hubBadgeLine(round, lastPlayed) : null;
   if (lastPlayed && ph) {
     const game = round.games.find((g) => g.id === lastPlayed.chosenGameId);
     const people = sessionPeople(round, lastPlayed);

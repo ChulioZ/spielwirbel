@@ -27,7 +27,7 @@
      .badge__mark[data-shape="leaf"]  a ROUND mark, under Forest only (#1477) —
                                       also on the Chronik row's icon
        .badge__dots                   Forest's one dot per tier, after the name
-     .hub-row--badges                 one line in the hub's Pokale preview
+     .hub-row--badges                 one line in the Start tab's „Zuletzt gespielt"
      .chronik-row--badge              one row per earning under its session
      .member-card__badges             the Tischkarte, earned only
        .member-card__badges-go        its chevron link to Pokale (#1386)
@@ -90,15 +90,10 @@ function badgeContext(round) {
     const g = s && s.chosenGameId && (round.games || []).find((x) => x.id === s.chosenGameId);
     return g ? g.title : null;
   };
-  const latest = (round.sessions || [])
-    .filter((s) => s.finished)
-    .sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')))
-    .pop() || null;
   return {
     round,
     all,
     gameTitle,
-    latestGame: latest ? gameTitle(latest.id) : null,
     holderName: (holder, mid) => (holder === 'round'
       ? round.name
       : ((round.members || []).find((m) => m.id === mid) || {}).name || ''),
@@ -475,29 +470,21 @@ function badgeRevealTarget(rid) {
 }
 
 /* The Start tab's „Zuletzt gespielt" carries one more line (#1853, from the
-   Pokale preview that #1853 removed): „2 neue Abzeichen seit Nordlichter", or
-   with nothing new the newest mark, „Zuletzt: Teamgeist · Lea". Absent before
-   the first finished session. A plain span INSIDE the last-played link — that
-   link opens the result, so the line needs no link of its own. */
-function hubBadgeLine(round) {
+   Pokale preview that #1853 removed): „2 neue Abzeichen", the marks earned at
+   `session` — the one on that card, passed in rather than worked out here, so
+   the line cannot speak about another evening (#1913). Null when it earned
+   none: there is deliberately no „newest mark of the round" fallback. Counts
+   ENTRIES of active members and the round, not tiers, so the number matches
+   the Pokale band's items (pokaleNewsItems). A plain span INSIDE the last-played
+   link — that link opens the result, so the line needs no link of its own. */
+function hubBadgeLine(round, session) {
   // „Einfacher Modus" (#1646): Abzeichen ride the `trophies` option everywhere.
   if (simpleHidden('trophies')) return null;
-  if (!round.sessions.some((s) => s.finished)) return null;
-  const ctx = badgeContext(round);
-  const items = ctx.all.round.map((e) => ({ e, holder: round.name }))
-    .concat(...activeMembers(round).map((m) => (ctx.all.members[m.id] || []).map((e) => ({ e, holder: m.name }))));
-  const fresh = items.filter((x) => x.e.isNew).length;
-  let text;
-  if (fresh) {
-    text = ctx.latestGame
-      ? tn(fresh, 'badges.hub.newOne', 'badges.hub.new', { game: ctx.latestGame })
-      : tn(fresh, 'badges.hub.newBareOne', 'badges.hub.newBare');
-  } else {
-    const dated = items.filter((x) => x.e.state === 'earned' && x.e.earnedAt && x.e.earnedAt.at)
-      .sort((a, b) => String(b.e.earnedAt.at).localeCompare(String(a.e.earnedAt.at)));
-    if (!dated.length) return null;
-    text = t('badges.hub.latest', { name: badgeName(dated[0].e), holder: dated[0].holder });
-  }
+  const all = roundBadges(round);
+  const fresh = all.round.concat(...activeMembers(round).map((m) => all.members[m.id] || []))
+    .filter((e) => e.history.some((x) => x.sessionId === session.id)).length;
+  if (!fresh) return null;
+  const text = tn(fresh, 'badges.hub.newBareOne', 'badges.hub.newBare');
   // `hub-row--badges` is the line's design hook (every design's sheet styles it,
   // #1477); `hub-last__badges` lays it out inside the last-played link (#1853).
   return h(`<span class="hub-row--badges hub-last__badges">${iconText('ti-medal', text)}</span>`);

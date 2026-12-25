@@ -722,8 +722,8 @@ function roundBadges(round, opts) {
 }
 
 /* The earnings a given session produced — every entry (and every tier) whose
-   first satisfying session it was: the result moment's marks, and the hub's
-   „N neue Abzeichen seit …" line. Members first, in catalogue and seat order,
+   first satisfying session it was: the result moment's marks and the
+   Pokale band's. Members first, in catalogue and seat order,
    then the round, so a renderer that shows „at most two" shows the members'
    first (handover §3.4). Session-less earnings (Regal, Durchgespielt)
    are never attributed to a session. */

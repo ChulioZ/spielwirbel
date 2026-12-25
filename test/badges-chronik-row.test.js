@@ -10,6 +10,8 @@ const assert = require('node:assert/strict');
 
 const { loadApp, waitFor } = require('./support/dom');
 const { RID, night, badgeRound, stubApi, wideAt } = require('./support/badge-fixture');
+const { selectableDesignIds } = require('../public/js/designs');
+const { SUPPORTED_LOCALES } = require('../public/js/locales');
 
 function boot(t, round) {
   const dom = loadApp({ locale: 'de' });
@@ -82,8 +84,27 @@ test('a ROUND mark’s Chronik row opens the round’s collection (#1856)', asyn
 // ---------------------------------------------------------------------- hub
 
 /* „Zuletzt gespielt" carries the line since #1853 took the Pokale preview off
-   the Start tab — the one fact only that preview used to say. */
-test('the hub’s „Zuletzt gespielt" says what is new since the latest session', async (t) => {
+   the Start tab, so it reads as a fact about the session on that card — and
+   since #1913 it is one: the marks THAT session earned, or no line at all. */
+const DESIGN_IDS = selectableDesignIds();
+
+// The Start tab under one design: the last-played card (the link to `sid`'s
+// result) and its Abzeichen line's text, or null.
+async function hubLine(t, round, sid, { design, locale = 'de' } = {}) {
+  const dom = loadApp({ locale, ...(design && { design }) });
+  t.after(() => dom.close());
+  stubApi(dom, round);
+  wideAt(dom, false);
+  await dom.call('showRound', RID, 'start');
+  const card = dom.app.querySelector(`a[href$="/results/${sid}"], a[href$="/session/${sid}"]`);
+  assert.ok(card, `${design || 'default'}: the last-played card links to ${sid}`);
+  const lines = dom.app.querySelectorAll('.hub-row--badges');
+  assert.ok(lines.length <= 1, 'the line is on the Start tab twice');
+  if (lines[0]) assert.ok(card.contains(lines[0]), 'the line sits outside the card it speaks about');
+  return lines[0] ? lines[0].textContent.trim() : null;
+}
+
+test('the hub’s „Zuletzt gespielt" counts the marks its session earned, without naming the game', async (t) => {
   const r = badgeRound([night('s1', 1)]);
   const dom = boot(t, r);
   await dom.call('showRound', RID, 'start');
@@ -92,16 +113,41 @@ test('the hub’s „Zuletzt gespielt" says what is new since the latest session
   const line = last.querySelector('.hub-row--badges');
   assert.ok(line, 'the ticket does not carry the Abzeichen line');
   // Erster Sieg, Anfängerglück, two Gründungsmitglieder and Gegründet.
-  assert.equal(line.textContent.trim(), '5 neue Abzeichen seit Catan');
+  assert.equal(line.textContent.trim(), '5 neue Abzeichen');
   assert.equal(line.querySelector('a, button'), null, 'a plain line — the ticket keeps its one link');
   assert.equal(dom.app.querySelectorAll('.hub-row--badges').length, 1, 'the line is on the Start tab twice');
 });
 
-test('with nothing new, the hub line names the newest mark instead', (t) => {
-  const r = badgeRound([night('s1', 1), night('s2', 2, { winnerIds: [] })]);
-  const dom = boot(t, r);
-  const line = dom.call('hubBadgeLine', r);
-  assert.match(line.textContent.trim(), /^Zuletzt: /);
+// #1913's report: Clara earns „Erster Sieg" at s2 and is absent from s3.
+const claraWins = () => [night('s1', 1), night('s2', 2, { memberIds: ['m2', 'm3'], winnerIds: ['m3'] })];
+
+test('a last session that earned nothing has no Abzeichen line, in every design (#1913)', async (t) => {
+  const absent = [...claraWins(), night('s3', 3, { winnerIds: [] })];
+  const present = [...claraWins(), night('s3', 3, { memberIds: ['m1', 'm2', 'm3'], winnerIds: [] })];
+  assert.ok(DESIGN_IDS.length >= 6, 'anti-vacuous: the designs were read');
+  for (const design of DESIGN_IDS) {
+    // Control: the same round one session earlier does carry the line.
+    assert.match(await hubLine(t, badgeRound(claraWins(), 3), 's2', { design }), /^\d neue?s? Abzeichen$/, design);
+    assert.equal(await hubLine(t, badgeRound(absent, 3), 's3', { design }), null, `${design}: Clara was not there`);
+    assert.equal(await hubLine(t, badgeRound(present, 3), 's3', { design }), null, `${design}: Clara attended, but earned it earlier`);
+  }
+});
+
+test('the line speaks about the session on the card, not a newer one without a game (#1913)', async (t) => {
+  // s2 is the round's latest finished session, but it has no chosen game, so
+  // the card stays on s1 — and must count s1's five marks.
+  const r = badgeRound([night('s1', 1), night('s2', 2, { memberIds: ['m2', 'm3'], winnerIds: ['m3'], chosenGameId: null })], 3);
+  assert.equal(await hubLine(t, r, 's1'), '5 neue Abzeichen');
+});
+
+test('one mark reads in the singular, in every locale without a game name (#1913)', async (t) => {
+  const r = badgeRound(claraWins(), 3);
+  assert.equal(await hubLine(t, r, 's2'), '1 neues Abzeichen');
+  for (const code of SUPPORTED_LOCALES) {
+    const text = await hubLine(t, r, 's2', { locale: code });
+    assert.match(text, /1/, code);
+    assert.doesNotMatch(text, /Catan|[{}]/, code);
+  }
 });
 
 // --------------------------------------------------------------- Tischkarte

@@ -71,8 +71,6 @@
   "      span.ticket__title",
   "      span.ticket__meta",
   "        span.score-pill",
-  "      span.hub-last__badges.hub-row--badges",
-  "        i.ti.ti-medal [aria-hidden=true]",
   "  span.ticket__stub.ticket__stub--plain",
   "    i.ti.ti-check [aria-hidden=true]",
   "    span.ticket__names",

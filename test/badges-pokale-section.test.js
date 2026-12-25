@@ -33,7 +33,7 @@ test('a round with no finished session gets one line and no tiles — and no hub
   assert.ok(sec, 'the section is there, so the round knows the feature exists');
   assert.equal(sec.querySelectorAll('.badge').length, 0, 'no wall of grey padlocks before the first session');
   assert.equal(sec.querySelector('.badge-section__empty').textContent, dom.run("t('badges.empty')"));
-  assert.equal(dom.call('hubBadgeLine', r), null, 'the hub line is absent before the first finished session');
+  assert.equal(dom.call('hubBadgeLine', r, r.sessions[0]), null, 'the hub line is absent before the first finished session');
 });
 
 const rows = (dom) => [...section(dom).querySelectorAll('.badge-member')];
