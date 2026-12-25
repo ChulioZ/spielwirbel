@@ -416,12 +416,13 @@ lib/
     index.js         one fresh server per request: registers the tools, checks
                      the right, hides faults, counts the call
     tools.js         the tools: schema, description, what each one reads
-    write-tools.js   the three that change something: names to ids, refusals,
+    write-tools.js   the ones that change something: names to ids, refusals,
                      then the app's own route
     api.js           calls that route in this process, as the token's account
     open-round.js    the one way a tool reaches a round
     shape.js         the answers, built field by field (what an app may see)
-    scores.js        a round's shelf scores and plays, computed per call
+    scores.js        a round's shelf scores, plays and last plays, per call
+    days.js          which day an instant is in the caller's time zone
     tool-names.js    the tool list, shared with the usage counter
   legal.js           server-rendered Impressum / privacy policy /
                      Nutzungsbedingungen in DE + EN (issues #134/#140)
