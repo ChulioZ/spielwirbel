@@ -1478,6 +1478,8 @@ Dockerfile           production container image (node pinned to an exact patch,
 docker-compose.yml   one-command run with a persistent /data volume
 knexfile.js          Knex config (Postgres) shared by the app + the migrate CLI
 railway.json         Railway build/deploy config (see docs/deploy-railway.md)
+server.json          the MCP Registry entry for the hosted instance (#1898; see
+                     docs/configuration.md, "Listing in the MCP Registry")
 .github/workflows/   CI: tests, lint, secret scan, Docker image build + publish,
                      daily Node security-release watch
 .github/             dependabot.yml, FUNDING.yml, and the contributor-facing

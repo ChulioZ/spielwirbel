@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "app.spielwirbel/spielwirbel",
+  "title": "Spielwirbel",
+  "description": "Board game groups: see your shelf, ratings and past sessions, add games and log sessions.",
+  "version": "1.0.0",
+  "websiteUrl": "https://spielwirbel.app",
+  "repository": {
+    "url": "https://github.com/ChulioZ/spielwirbel",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://spielwirbel.app/icons/tisch/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://spielwirbel.app/mcp"
+    }
+  ]
+}

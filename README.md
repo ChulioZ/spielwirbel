@@ -88,6 +88,8 @@ and documented in [`docs/configuration.md`](docs/configuration.md).
   **Freundeskreis** feed between accounts, and
   **passkey** sign-in (fingerprint, face or device PIN — alongside the password,
   never instead of it).
+- **Your own AI app** — connect one that speaks MCP and ask it about your shelf,
+  or let it log a session. You choose what it may do; no AI runs on the server.
 
 → Full detail in [`docs/features.md`](docs/features.md).
 
@@ -96,6 +98,7 @@ and documented in [`docs/configuration.md`](docs/configuration.md).
 | Document | What's in it |
 | --- | --- |
 | [`docs/features.md`](docs/features.md) | Every feature in detail |
+| [`docs/mcp.md`](docs/mcp.md) | Connecting an AI app to your account (MCP) |
 | [`docs/architecture.md`](docs/architecture.md) | How it's built, and what every file is for |
 | [`docs/configuration.md`](docs/configuration.md) | All environment variables, Docker, deployment |
 | [`docs/deploy-railway.md`](docs/deploy-railway.md) | Step-by-step production deploy |

@@ -64,7 +64,8 @@ per 15 min, default 300) — see below.
 
 With accounts on, the instance is also an OAuth 2.1 authorization server, so an
 AI client that speaks MCP can be connected to an account at
-`https://<your-host>/mcp`. No AI runs on the server and there is nothing extra to
+`https://<your-host>/mcp` ([`mcp.md`](mcp.md) is the user's side of it). No AI runs
+on the server and there is nothing extra to
 configure: the issuer and endpoint addresses come from `APP_BASE_URL`, which must
 therefore be the address clients really use, and the keys are derived from
 `SESSION_SECRET` — changing it ends every pending request. With accounts off, all
@@ -87,6 +88,46 @@ an app connected and how often each tool is called, as sums only.
   erasure disconnect all of them.
 - `/oauth/*` and `/mcp` are not behind `AUTH_PASSWORD` in layered mode, since a
   client cannot enter it. Approving an app is: that happens in the web app.
+
+#### Listing in the MCP Registry
+
+[`server.json`](../server.json) describes the hosted instance for the official
+[MCP Registry](https://registry.modelcontextprotocol.io). Publishing is a manual
+step for the operator of spielwirbel.app; a self-hosted instance does not need it.
+
+The name is `app.spielwirbel/spielwirbel`, proven through a DNS record, rather than
+`io.github.<owner>/…`: the registry never checks who owns the server's address, so
+only a name on the same domain shows that both belong together. It also survives a
+renamed GitHub account.
+
+Once, outside the repository, create the key and print the DNS record:
+
+```bash
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:secp384r1 -out key.pem
+```
+
+```bash
+echo "v=MCPv1; k=ecdsap384; p=$(openssl ec -in key.pem -text -noout -conv_form compressed | grep -A4 'pub:' | tail -n +2 | tr -d ' :\n' | xxd -r -p | base64)"
+```
+
+Add that line as a TXT record on `spielwirbel.app` itself, beside the existing SPF
+record, not on a subdomain. Keep `key.pem` like a password: whoever has it can
+publish under this name. Then, in the repository, with the path to the key:
+
+```bash
+brew install mcp-publisher
+```
+
+```bash
+MCP_PRIVATE_KEY="$(openssl ec -in /path/to/key.pem -noout -text | sed -n '/priv:/,/pub:/p' | sed '1d;$d' | tr -d ' :\n')" mcp-publisher login dns --algorithm ecdsap384 --domain spielwirbel.app
+```
+
+```bash
+mcp-publisher publish
+```
+
+A published version cannot be changed. To publish again, raise `version` in
+`package.json` and `server.json` together; the server announces the same number.
 
 ### Browser-side fault reports (issue #1149)
 
