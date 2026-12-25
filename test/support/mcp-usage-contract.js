@@ -1,14 +1,15 @@
 'use strict';
 
 /*
- * The MCP usage sums and the connection figures (#1898) as a
- * backend-parameterized contract, beside oauth-contract.js.
+ * The MCP usage sums, the connection figures and the tools' tenant isolation
+ * (#1898) as a backend-parameterized contract, beside oauth-contract.js.
  */
 
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const { TOOLS } = require('../../lib/mcp/tool-names');
+const { TOOLS: tools, ToolError } = require('../../lib/mcp/tools');
 
 module.exports = function mcpUsageContract(repo) {
   const uniq = () => crypto.randomBytes(6).toString('hex');
@@ -74,5 +75,28 @@ module.exports = function mcpUsageContract(repo) {
     const d = (k) => now[k] - before[k];
     assert.deepEqual([d('connections'), d('accounts'), d('accountsWrite'), d('accountsActiveWeek')], [4, 3, 1, 1]);
     assert.equal((await figures()).accounts - now.accounts, 1, 'the excluded one is back without the setting');
+  });
+
+  test('mcp tools: another tenant reaches nothing, a grant opens exactly the shared round', async () => {
+    const owner = `t-${uniq()}`;
+    const make = (name) => repo.createRound(owner, { name, members: ['Ann', 'Bo'], importFromRoundId: null });
+    const [shared, secret] = [await make('Shared'), await make('Secret')];
+    const game = await repo.createGame(owner, shared.id, { title: 'Azul', minPlayers: 2, maxPlayers: 4 });
+    const stranger = { userId: `u-${uniq()}`, repo: repo.forTenant(`t-${uniq()}`) };
+    const args = (roundId) => ({ roundId, gameId: game.id, sessionId: 'x' });
+    const refused = async (ctx, tool, roundId) => assert.rejects(tools[tool].run(ctx, args(roundId)),
+      (err) => err instanceof ToolError && /^No such round/.test(err.message), tool);
+    const perRound = TOOLS.filter((t) => t !== 'list_rounds');
+
+    assert.deepEqual(await tools.list_rounds.run(stranger, {}), { rounds: [] });
+    for (const tool of perRound) await refused(stranger, tool, shared.id);
+
+    await repo.createGrant({ roundId: shared.id, ownerTenantId: owner, userId: stranger.userId, role: 'editor' });
+    assert.deepEqual((await tools.list_rounds.run(stranger, {})).rounds.map((r) => [r.id, r.role]), [[shared.id, 'editor']]);
+    assert.equal((await tools.get_game.run(stranger, args(shared.id))).title, 'Azul');
+    assert.equal((await tools.list_games.run(stranger, { roundId: shared.id })).total, 1);
+    for (const tool of perRound) await refused(stranger, tool, secret.id);
+    await repo.deleteGrant(shared.id, stranger.userId);
+    for (const tool of perRound) await refused(stranger, tool, shared.id);
   });
 };
