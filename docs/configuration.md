@@ -51,7 +51,31 @@ lower ceiling than the account surface around it), and
 per 15 min, default 30 — the same decoding-cost argument; a JSON game edit does
 not count, issue #1836), and
 `CLIENT_ERROR_RATE_LIMIT_MAX` (browser-side fault reports, per 15 min, default
-20 — see below).
+20 — see below), and
+`MCP_RATE_LIMIT_MAX` (calls to `/mcp`, per **account** per 15 min, default 300),
+`OAUTH_REGISTER_RATE_LIMIT_MAX` (AI apps registering, per IP per 15 min, default
+60) and `OAUTH_TOKEN_RATE_LIMIT_MAX` (token exchanges and revocations, per IP
+per 15 min, default 300) — see below.
+
+### Connecting AI apps (issue #1898)
+
+With accounts on, the instance is also an OAuth 2.1 authorization server, so an
+AI client that speaks MCP can be connected to an account at
+`https://<your-host>/mcp`. No AI runs on the server and there is nothing extra to
+configure: the issuer and endpoint addresses come from `APP_BASE_URL`, which must
+therefore be the address clients really use, and the keys are derived from
+`SESSION_SECRET` — changing it ends every pending request. With accounts off, all
+of these endpoints answer 404.
+
+- Hosted clients reach you from a few shared addresses, so the two per-IP
+  ceilings are well above the login form's. The global `RATE_LIMIT_MAX` also
+  counts these requests per IP.
+- Access tokens last an hour, refresh tokens 30 days from their last use, and an
+  app nobody approved is dropped after 30 days. The account holder can disconnect
+  an app under "Connected apps"; a password change or reset, a suspension and
+  erasure disconnect all of them.
+- `/oauth/*` and `/mcp` are not behind `AUTH_PASSWORD` in layered mode, since a
+  client cannot enter it. Approving an app is: that happens in the web app.
 
 ### Browser-side fault reports (issue #1149)
 

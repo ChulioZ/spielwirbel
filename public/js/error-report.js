@@ -105,6 +105,7 @@ function clientErrorPathShape(pathname) {
   if (parts[0] === 'quiz' && parts.length === 2 && parts[1] === 'archiv') return '/quiz/archiv';
   if (parts[0] === 'vote' && parts.length >= 2) return '/vote/:token';
   if (parts[0] === 'join' && parts.length >= 2) return '/join/:token';
+  if (parts[0] === 'connect' && parts.length >= 2) return '/connect/:id';
   if (parts[0] === 'round') {
     if (parts.length === 2) return parts[1] === 'new' ? '/round/new' : '/round/:rid';
     if (parts.length === 3 && CLIENT_ERROR_ROUND_TABS.indexOf(parts[2]) !== -1) {

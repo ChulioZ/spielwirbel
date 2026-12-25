@@ -800,6 +800,8 @@ const frontendGlobals = {
   showVoteLink: 'readonly', renderVoteLinkClaim: 'readonly',
   // views-join.js (#1515)
   showJoinLink: 'readonly', joinPath: 'readonly', isJoinLinkRoute: 'readonly',
+  // views-connect.js (#1898)
+  showConnect: 'readonly', isConnectRoute: 'readonly', buildConnectedAppsSection: 'readonly',
   // views-price-watches.js (#680)
   showPriceWatches: 'readonly', priceWatchesAvailable: 'readonly', renderPriceWatchControl: 'readonly', renderPriceDropItem: 'readonly',
   // views-quiz.js (#743)

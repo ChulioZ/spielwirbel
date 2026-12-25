@@ -105,6 +105,7 @@ function buildKontoDuCard(me) {
   // Password ABOVE passkey — the app's order, not T5.2's (see the header).
   rows.appendChild(kontoRow('pw', 'ti-lock', t('konto.pw.title'), buildPasswordForm()));
   rows.appendChild(kontoRow('passkey', 'ti-fingerprint', t('konto.passkey.title'), buildPasskeySection()));
+  rows.appendChild(kontoRow('apps', 'ti-robot', t('konto.apps.title'), buildConnectedAppsSection()));
   card.appendChild(rows);
   return card;
 }

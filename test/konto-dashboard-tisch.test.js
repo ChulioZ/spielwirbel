@@ -107,6 +107,8 @@ test('Klassisch renders the same column as before #1265 — no dashboard, same o
     'form.konto-pw',
     h2('konto.passkey.title'),
     'div.konto-notify',
+    h2('konto.apps.title'), // #1898
+    'div.konto-notify',
     h2('konto.delete.title', '.konto-section__h--danger'),
     'div.konto-danger',
   ]);
@@ -148,12 +150,12 @@ test('the setting rows keep the app\'s order — password ABOVE passkey — and 
   const rows = [...dom.app.querySelectorAll('.konto-card--du .konto-row')];
   assert.deepEqual(rows.map((r) => r.querySelector('.konto-row__label').textContent), [
     T('konto.profile.title'), T('konto.bgstats.title'), T('konto.simple.title'), T('konto.notify.title'),
-    T('konto.email.title'), T('konto.pw.title'), T('konto.passkey.title'),
+    T('konto.email.title'), T('konto.pw.title'), T('konto.passkey.title'), T('konto.apps.title'),
   ]);
 
   // What each panel must hold, i.e. the Klassisch builder it reuses.
   const holds = ['.konto-notify input[type=checkbox]', '.konto-notify input[type=checkbox]',
-    '.konto-simple input[type=checkbox]', '.konto-notify input[type=checkbox]', '#keNew', '#kpCurrent', '.konto-passkeys'];
+    '.konto-simple input[type=checkbox]', '.konto-notify input[type=checkbox]', '#keNew', '#kpCurrent', '.konto-passkeys', '.konto-apps'];
   rows.forEach((row, i) => {
     const btn = row.querySelector('h3 > button.konto-row__btn');
     assert.ok(btn, 'a row is a button inside a heading (the APG accordion)');

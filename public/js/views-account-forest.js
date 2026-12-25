@@ -54,6 +54,7 @@ function kontoForestIcons() {
     ['konto.email.title', 'ti-mail'],
     ['konto.pw.title', 'ti-lock'],
     ['konto.passkey.title', 'ti-fingerprint'],
+    ['konto.apps.title', 'ti-robot'],
     ['konto.delete.title', 'ti-trash'],
   ].map(([key, icon]) => [t(key), icon]));
 }
