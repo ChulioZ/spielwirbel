@@ -2185,7 +2185,7 @@ I18N.es = {
   'connect.read': 'Ver tus rondas',
   'connect.readHint': 'Juegos, sesiones, valoraciones y los nombres de las personas que participan.',
   'connect.write': 'Añadir y modificar',
-  'connect.writeHint': 'Añadir y editar juegos y registrar sesiones pasadas. La aplicación nunca puede borrar nada.',
+  'connect.writeHint': 'Añadir y editar juegos, iniciar y registrar sesiones y votar por ti. La aplicación nunca puede borrar nada.',
   'connect.host': 'Tu respuesta se envía a {host}. Continúa solo si acabas de iniciar tú esta conexión.',
   'connect.local': 'La solicitud viene de un programa en este dispositivo ({host}). Continúa solo si acabas de iniciarlo tú.',
   'connect.privacy': 'Lo que la aplicación haga con estos datos depende de su proveedor. Puedes cortar la conexión en cualquier momento desde tu cuenta.',

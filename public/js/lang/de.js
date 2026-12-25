@@ -2233,7 +2233,7 @@ I18N.de = {
   'connect.read': 'Deine Runden ansehen',
   'connect.readHint': 'Spiele, Sessions, Bewertungen und die Namen der Personen darin.',
   'connect.write': 'Hinzufügen und ändern',
-  'connect.writeHint': 'Spiele hinzufügen und bearbeiten, vergangene Sessions eintragen. Löschen kann die App nie etwas.',
+  'connect.writeHint': 'Spiele hinzufügen und bearbeiten, Sessions starten und eintragen, für dich abstimmen. Löschen kann die App nie etwas.',
   'connect.host': 'Deine Antwort geht an {host}. Mach nur weiter, wenn du diese Verbindung gerade selbst gestartet hast.',
   'connect.local': 'Die Anfrage kommt von einem Programm auf diesem Gerät ({host}). Mach nur weiter, wenn du es gerade selbst gestartet hast.',
   'connect.privacy': 'Was die App mit diesen Daten macht, bestimmt ihr Anbieter. Du kannst die Verbindung jederzeit in deinem Konto trennen.',

@@ -2160,7 +2160,7 @@ I18N.nl = {
   'connect.read': 'Je rondes bekijken',
   'connect.readHint': 'Spellen, sessies, beoordelingen en de namen van de mensen erin.',
   'connect.write': 'Toevoegen en wijzigen',
-  'connect.writeHint': 'Spellen toevoegen en bewerken en eerdere sessies vastleggen. De app kan nooit iets verwijderen.',
+  'connect.writeHint': 'Spellen toevoegen en bewerken, sessies starten en vastleggen en voor jou stemmen. De app kan nooit iets verwijderen.',
   'connect.host': 'Je antwoord gaat naar {host}. Ga alleen verder als je deze verbinding net zelf hebt gestart.',
   'connect.local': 'Het verzoek komt van een programma op dit apparaat ({host}). Ga alleen verder als je het net zelf hebt gestart.',
   'connect.privacy': 'Wat de app met deze gegevens doet, bepaalt de aanbieder ervan. Je kunt de verbinding altijd verbreken in je account.',

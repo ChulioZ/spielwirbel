@@ -86,11 +86,11 @@ module.exports = function mcpUsageContract(repo) {
     const own = `t-${uniq()}`;
     const stranger = { userId: `u-${uniq()}`, tenantId: own, repo: repo.forTenant(own) };
     const args = (roundId) => ({
-      roundId, gameId: game.id, sessionId: 'x', title: 'Mine', minPlayers: 2, maxPlayers: 4, playedOn: '2026-01-02', members: ['Bo'],
+      roundId, gameId: game.id, sessionId: 'x', ratings: [{ gameId: game.id, rating: 5 }], title: 'Mine', minPlayers: 2, maxPlayers: 4, playedOn: '2026-01-02', members: ['Bo'],
     });
     const refused = async (ctx, tool, roundId) => assert.rejects(tools[tool].run(ctx, args(roundId)),
       (err) => err instanceof ToolError && /^No such round/.test(err.message), tool);
-    const perRound = TOOLS.filter((t) => t !== 'list_rounds');
+    const perRound = TOOLS.filter((t) => t !== 'list_rounds' && t !== 'list_open_votes');
 
     assert.deepEqual(await tools.list_rounds.run(stranger, {}), { rounds: [] });
     for (const tool of perRound) await refused(stranger, tool, shared.id);
@@ -104,8 +104,15 @@ module.exports = function mcpUsageContract(repo) {
     assert.equal((await tools.update_game.run(stranger, { ...args(shared.id), title: 'Azul 2' })).title, 'Azul 2');
     const logged = await tools.log_past_session.run(stranger, { ...args(shared.id), guests: ['Gus'], winners: ['Gus'] });
     assert.deepEqual([logged.date.slice(0, 10), logged.winners], ['2026-01-02', ['Gus']]);
+    const vote = await tools.start_vote.run(stranger, { ...args(shared.id), guests: ['Gus'], filters: { maxPlaytime: 60 } });
+    assert.deepEqual([vote.outcome, vote.candidates.length, vote.filtersNotApplied], ['open', 2, ['maxPlaytime']]);
+    const open = await tools.list_open_votes.run(stranger, {});
+    assert.deepEqual(open.votes.map((v) => [v.roundId, v.sessionId, v.you]), [[shared.id, vote.id, 'not taking part']]);
+    const live = await tools.start_session.run(stranger, { ...args(shared.id), guests: ['Gus'] });
+    const ended = await tools.finish_session.run(stranger, { ...args(shared.id), sessionId: live.id, winners: ['Bo'] });
+    assert.deepEqual([live.outcome, ended.id, ended.outcome, ended.winners], ['open', live.id, 'played', ['Bo']]);
     const inRound = await repo.forTenant(owner).getRound(shared.id);
-    assert.deepEqual([inRound.games.map((g) => g.title).sort(), inRound.sessions.length], [['Azul 2', 'Mine'], 1]);
+    assert.deepEqual([inRound.games.map((g) => g.title).sort(), inRound.sessions.length], [['Azul 2', 'Mine'], 3]);
     for (const tool of perRound) await refused(stranger, tool, secret.id);
     const untouched = await repo.forTenant(owner).getRound(secret.id);
     assert.deepEqual([untouched.games, untouched.sessions], [[], []]);

@@ -1280,7 +1280,8 @@ What the app does, in detail. For a short overview see the
 - **Connecting an AI app** – *accounts mode only* (issue #1898). An AI app that
   speaks MCP can be connected to an account at `/mcp`. The account holder decides
   on a consent screen whether it may only read the rounds or also add and correct
-  games and log past sessions; it can never delete, retire, share or vote. **Konto
+  games, start a vote or a direct play, cast the holder's own vote, record results and log past sessions; it can
+  never delete, retire, share or rate for anyone else. **Konto
   → „Verbundene Apps"** lists the connected apps and disconnects them. No AI runs
   on the server. Setup, tools and tested apps: [`mcp.md`](mcp.md).
 - **Sharing a round, with roles** – *accounts mode only* (issues #207, #137).

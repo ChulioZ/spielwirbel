@@ -2168,7 +2168,7 @@ I18N.fr = {
   'connect.read': 'Voir tes groupes',
   'connect.readHint': 'Jeux, sessions, notes et noms des personnes qui y participent.',
   'connect.write': 'Ajouter et modifier',
-  'connect.writeHint': 'Ajouter et modifier des jeux, enregistrer des sessions passées. L’application ne peut jamais rien supprimer.',
+  'connect.writeHint': 'Ajouter et modifier des jeux, démarrer et enregistrer des sessions, voter pour toi. L’application ne peut jamais rien supprimer.',
   'connect.host': 'Ta réponse est envoyée à {host}. Continue uniquement si tu viens de lancer cette connexion toi-même.',
   'connect.local': 'La demande vient d’un programme sur cet appareil ({host}). Continue uniquement si tu viens de le lancer toi-même.',
   'connect.privacy': 'L’usage que l’application fait de ces données dépend de son fournisseur. Tu peux couper la connexion à tout moment dans ton compte.',

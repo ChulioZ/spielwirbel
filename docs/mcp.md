@@ -43,8 +43,9 @@ claude mcp add --transport http spielwirbel https://spielwirbel.app/mcp
 ### What has been tested
 
 The server is tested with the official MCP TypeScript client against a local
-instance: registering, signing in, and calling the tools. **None of the apps in
-the table has been tested yet.** If one does not work, please
+instance: registering, signing in, and calling the tools. In **Claude**, connecting
+and reading have been tried on spielwirbel.app; making changes has not. The other
+apps in the table are untested. If one does not work, please
 [open an issue](https://github.com/ChulioZ/spielwirbel/issues) naming the app.
 
 ## What you allow
@@ -54,7 +55,7 @@ The app sends you to Spielwirbel, where you decide:
 | Permission | Scope | What it covers |
 | --- | --- | --- |
 | **See your rounds** | `read` | Games, sessions, ratings and the names of the people in them, for every round your account can open, including rounds shared with you |
-| **Add and change things** | `write` | Adding and correcting games, and logging past sessions. Yours to tick, whatever the app asks for |
+| **Add and change things** | `write` | Adding and correcting games, starting votes and sessions, casting your own vote, recording results and logging past sessions. Yours to tick, whatever the app asks for |
 
 What the app's provider does with the data it reads is up to them. The names of
 the other people in your rounds are part of it, so decide with them in mind.
@@ -69,11 +70,18 @@ the other people in your rounds are part of it, so decide with them in mind.
 | `get_game` | `read` | One game in detail, with its most recent sessions |
 | `list_sessions` | `read` | A round's sessions, newest first |
 | `get_session` | `read` | One session: who took part, votes, winners, points. Votes stay hidden while a vote is running |
+| `list_open_votes` | `read` | The votes still open in your rounds, who has finished, and which games you have not rated yet. Never how anyone rated |
 | `add_game` | `write` | Puts a game on the shelf, by hand or by BoardGameGeek id |
 | `update_game` | `write` | Changes title, player range, playing time, tags or the BoardGameGeek link. What it changes is replaced |
+| `start_vote` | `write` | Draws games that fit the players and the filters you name, and opens the vote. Everyone rates for themselves |
+| `cast_vote` | `write` | Saves your own ratings in an open vote. It can never rate for another member |
+| `start_session` | `write` | Starts playing one chosen game now, without a vote; the clock runs |
+| `finish_session` | `write` | Ends a running session and records who won or how it ended. A result already recorded can only be corrected in the app |
 | `log_past_session` | `write` | Records a game already played: day, people, winners or how it ended |
 
-No tool can delete, retire, share or vote. Your role in a round, the instance's
+No tool can delete, retire, share, rate for someone else, close a vote or choose its winner; those stay in the app. If your
+AI app wants to sign in to the website for one of them, decline: it would act with
+your full account, not with the permissions you chose here. Your role in a round, the instance's
 limits and all checks are the same as in the app itself.
 
 **Titles and names are written by people.** Someone in a shared round could put

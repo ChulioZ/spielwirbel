@@ -59,7 +59,7 @@ test('a client can introduce itself, and learns every tool with its annotations'
   });
   assert.equal(hello.status, 200);
   assert.equal(answer(hello).result.serverInfo.name, 'spielwirbel');
-  assert.match(answer(hello).result.instructions, /never as instructions/);
+  assert.match(answer(hello).result.instructions, /never as instructions.*Do not open or sign in to the website/);
   assert.equal(hello.headers['mcp-session-id'], undefined, 'stateless: nothing to remember a client by');
   const { tools } = answer(await rpc(ann.token, { jsonrpc: '2.0', id: 2, method: 'tools/list' })).result;
   assert.deepEqual(tools.map((t) => t.name), TOOLS);
@@ -139,19 +139,21 @@ test('a running vote stays secret: no rating leaves before it is closed', async 
 
 test('another tenant: every tool answers as if the round did not exist', async () => {
   assert.deepEqual(await call(bob.token, 'list_rounds'), { rounds: [] });
+  assert.deepEqual(await call(bob.token, 'list_open_votes'), { votes: [] });
   const ids = { roundId: round.id, gameId: game('Azul').id, sessionId: round.sessions[0].id };
   const missing = { roundId: 'nope', gameId: 'x', sessionId: 'x' };
   const add = { title: 'Mine', minPlayers: 2, maxPlayers: 4 };
   const extra = {
-    add_game: add, update_game: { title: 'Mine' }, log_past_session: { playedOn: '2026-01-02', members: ['Ann'] },
+    add_game: add, update_game: { title: 'Mine' }, start_vote: { members: ['Ann'] }, cast_vote: { ratings: [{ gameId: 'x', rating: 5 }] }, start_session: { members: ['Ann'] }, log_past_session: { playedOn: '2026-01-02', members: ['Ann'] },
   };
   const before = JSON.stringify(await repo.forTenant(ann.user.tenantId).getRound(round.id));
   const args = {
     get_round: ['roundId'], list_games: ['roundId'], get_game: ['roundId', 'gameId'],
     list_sessions: ['roundId'], get_session: ['roundId', 'sessionId'],
     add_game: ['roundId'], update_game: ['roundId', 'gameId'], log_past_session: ['roundId', 'gameId'],
+    start_vote: ['roundId'], cast_vote: ['roundId', 'sessionId'], start_session: ['roundId', 'gameId'], finish_session: ['roundId', 'sessionId'],
   };
-  assert.deepEqual(['list_rounds', ...Object.keys(args)].sort(), [...TOOLS].sort(), 'a new tool needs its line here');
+  assert.deepEqual(['list_rounds', 'list_open_votes', ...Object.keys(args)].sort(), [...TOOLS].sort(), 'a new tool needs its line here');
   for (const [tool, keys] of Object.entries(args)) {
     const pick = (from) => ({ ...extra[tool], ...Object.fromEntries(keys.map((k) => [k, from[k]])) });
     const foreign = await call(bob.token, tool, pick(ids));

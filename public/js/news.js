@@ -58,39 +58,39 @@ const NEWS = [
     kind: 'new',
     de: {
       title: "Spielwirbel mit deiner KI-App verbinden",
-      body: "Wenn deine KI-App eigene Verbindungen über MCP zulässt, kannst du sie jetzt mit deinem Konto verbinden: Trag dort die Adresse dieser Website mit /mcp am Ende ein. Dann kannst du sie zum Beispiel fragen, welche Spiele ihr lange nicht gespielt habt, und auf Wunsch Spiele hinzufügen und vergangene Sessions eintragen lassen. Was sie darf, entscheidest du; löschen kann sie nichts. Trennen kannst du sie unter Konto, bei „Verbundene Apps“.",
+      body: "Wenn deine KI-App eigene Verbindungen über MCP zulässt, kannst du sie jetzt mit deinem Konto verbinden: Trag dort die Adresse dieser Website mit /mcp am Ende ein. Dann kannst du sie zum Beispiel fragen, welche Spiele ihr lange nicht gespielt habt, und auf Wunsch Spiele hinzufügen, Sessions starten, abstimmen und Ergebnisse eintragen lassen. Was sie darf, entscheidest du; löschen kann sie nichts. Trennen kannst du sie unter Konto, bei „Verbundene Apps“.",
     },
     en: {
       title: "Connect Spielwirbel to your AI app",
-      body: "If your AI app lets you add your own connections over MCP, you can now connect it to your account: enter this website’s address there with /mcp at the end. You can then ask it, for example, which games you haven’t played for a while and, if you allow it, have it add games and log past sessions. You decide what it may do; it can never delete anything. Disconnect it under Account, in “Connected apps”.",
+      body: "If your AI app lets you add your own connections over MCP, you can now connect it to your account: enter this website’s address there with /mcp at the end. You can then ask it, for example, which games you haven’t played for a while and, if you allow it, have it add games, start sessions, vote for you and record results. You decide what it may do; it can never delete anything. Disconnect it under Account, in “Connected apps”.",
     },
     es: {
       title: "Conecta Spielwirbel con tu aplicación de IA",
-      body: "Si tu aplicación de IA permite añadir conexiones propias por MCP, ahora puedes conectarla a tu cuenta: introduce allí la dirección de este sitio web con /mcp al final. Después puedes preguntarle, por ejemplo, qué juegos no habéis jugado hace tiempo y, si lo permites, pedirle que añada juegos y registre Sessions pasadas. Tú decides qué puede hacer; nunca puede borrar nada. La desconectas en Cuenta, en «Aplicaciones conectadas».",
+      body: "Si tu aplicación de IA permite añadir conexiones propias por MCP, ahora puedes conectarla a tu cuenta: introduce allí la dirección de este sitio web con /mcp al final. Después puedes preguntarle, por ejemplo, qué juegos no habéis jugado hace tiempo y, si lo permites, pedirle que añada juegos, inicie Sessions, vote por ti y registre resultados. Tú decides qué puede hacer; nunca puede borrar nada. La desconectas en Cuenta, en «Aplicaciones conectadas».",
     },
     fr: {
       title: "Connecte Spielwirbel à ton application d’IA",
-      body: "Si ton application d’IA permet d’ajouter tes propres connexions via MCP, tu peux désormais la connecter à ton compte : saisis-y l’adresse de ce site suivie de /mcp. Tu peux ensuite lui demander, par exemple, à quels jeux vous n’avez pas joué depuis longtemps et, si tu l’autorises, lui faire ajouter des jeux et enregistrer des Sessions passées. Tu décides de ce qu’elle peut faire ; elle ne peut jamais rien supprimer. Pour la déconnecter : Compte, « Applications connectées ».",
+      body: "Si ton application d’IA permet d’ajouter tes propres connexions via MCP, tu peux désormais la connecter à ton compte : saisis-y l’adresse de ce site suivie de /mcp. Tu peux ensuite lui demander, par exemple, à quels jeux vous n’avez pas joué depuis longtemps et, si tu l’autorises, lui faire ajouter des jeux, démarrer des Sessions, voter pour toi et enregistrer des résultats. Tu décides de ce qu’elle peut faire ; elle ne peut jamais rien supprimer. Pour la déconnecter : Compte, « Applications connectées ».",
     },
     it: {
       title: "Collega Spielwirbel alla tua app di IA",
-      body: "Se la tua app di IA permette di aggiungere collegamenti propri tramite MCP, ora puoi collegarla al tuo account: inserisci lì l’indirizzo di questo sito con /mcp alla fine. Poi puoi chiederle, per esempio, a quali giochi non giocate da tempo e, se lo consenti, farle aggiungere giochi e registrare Session passate. Decidi tu che cosa può fare; non può mai eliminare nulla. La scolleghi in Account, sotto «App collegate».",
+      body: "Se la tua app di IA permette di aggiungere collegamenti propri tramite MCP, ora puoi collegarla al tuo account: inserisci lì l’indirizzo di questo sito con /mcp alla fine. Poi puoi chiederle, per esempio, a quali giochi non giocate da tempo e, se lo consenti, farle aggiungere giochi, avviare Session, votare per te e registrare risultati. Decidi tu che cosa può fare; non può mai eliminare nulla. La scolleghi in Account, sotto «App collegate».",
     },
     nl: {
       title: "Verbind Spielwirbel met je AI-app",
-      body: "Als je AI-app eigen verbindingen via MCP toestaat, kun je die nu met je account verbinden: vul daar het adres van deze website in met /mcp erachter. Daarna kun je bijvoorbeeld vragen welke spellen jullie lang niet gespeeld hebben en, als je dat toestaat, spellen laten toevoegen en eerdere Sessions laten vastleggen. Jij beslist wat de app mag; verwijderen kan de app nooit iets. Verbreken doe je onder Account, bij ‘Verbonden apps’.",
+      body: "Als je AI-app eigen verbindingen via MCP toestaat, kun je die nu met je account verbinden: vul daar het adres van deze website in met /mcp erachter. Daarna kun je bijvoorbeeld vragen welke spellen jullie lang niet gespeeld hebben en, als je dat toestaat, spellen laten toevoegen, Sessions laten starten, voor je laten stemmen en uitslagen laten vastleggen. Jij beslist wat de app mag; verwijderen kan de app nooit iets. Verbreken doe je onder Account, bij ‘Verbonden apps’.",
     },
     pt: {
       title: "Liga o Spielwirbel à tua app de IA",
-      body: "Se a tua app de IA permitir adicionar ligações próprias por MCP, já a podes ligar à tua conta: introduz lá o endereço deste site com /mcp no final. Depois podes perguntar-lhe, por exemplo, que jogos não jogam há muito tempo e, se o permitires, pedir-lhe que adicione jogos e registe Sessions passadas. Tu decides o que ela pode fazer; nunca pode apagar nada. Para a desligar, vai a Conta, em “Apps ligadas”.",
+      body: "Se a tua app de IA permitir adicionar ligações próprias por MCP, já a podes ligar à tua conta: introduz lá o endereço deste site com /mcp no final. Depois podes perguntar-lhe, por exemplo, que jogos não jogam há muito tempo e, se o permitires, pedir-lhe que adicione jogos, inicie Sessions, vote por ti e registe resultados. Tu decides o que ela pode fazer; nunca pode apagar nada. Para a desligar, vai a Conta, em “Apps ligadas”.",
     },
     fi: {
       title: "Yhdistä Spielwirbel tekoälysovellukseesi",
-      body: "Jos tekoälysovelluksesi sallii omien MCP-yhteyksien lisäämisen, voit nyt yhdistää sen tiliisi: anna siellä tämän sivuston osoite, jonka lopussa on /mcp. Sen jälkeen voit kysyä siltä esimerkiksi, mitä pelejä ette ole pelanneet pitkään aikaan, ja jos sallit sen, pyytää sitä lisäämään pelejä ja kirjaamaan menneitä Sessioneita. Sinä päätät, mitä se saa tehdä; se ei voi koskaan poistaa mitään. Yhteyden katkaiset Tilissä kohdassa ”Yhdistetyt sovellukset”.",
+      body: "Jos tekoälysovelluksesi sallii omien MCP-yhteyksien lisäämisen, voit nyt yhdistää sen tiliisi: anna siellä tämän sivuston osoite, jonka lopussa on /mcp. Sen jälkeen voit kysyä siltä esimerkiksi, mitä pelejä ette ole pelanneet pitkään aikaan, ja jos sallit sen, pyytää sitä lisäämään pelejä, aloittamaan Sessioneita, äänestämään puolestasi ja kirjaamaan tuloksia. Sinä päätät, mitä se saa tehdä; se ei voi koskaan poistaa mitään. Yhteyden katkaiset Tilissä kohdassa ”Yhdistetyt sovellukset”.",
     },
     ko: {
       title: "AI 앱에 Spielwirbel 연결하기",
-      body: "AI 앱에서 MCP 연결을 직접 추가할 수 있다면 이제 내 계정에 연결할 수 있습니다. 앱에 이 웹사이트 주소 끝에 /mcp를 붙여 입력하세요. 그러면 예를 들어 오랫동안 하지 않은 게임이 무엇인지 물어볼 수 있고, 허용하면 게임 추가와 지난 Session 기록도 맡길 수 있습니다. 무엇을 할 수 있는지는 직접 정하며, 앱은 아무것도 삭제할 수 없습니다. 연결은 계정의 ‘연결된 앱’에서 끊습니다.",
+      body: "AI 앱에서 MCP 연결을 직접 추가할 수 있다면 이제 내 계정에 연결할 수 있습니다. 앱에 이 웹사이트 주소 끝에 /mcp를 붙여 입력하세요. 그러면 예를 들어 오랫동안 하지 않은 게임이 무엇인지 물어볼 수 있고, 허용하면 게임 추가, Session 시작, 투표, 결과 기록도 맡길 수 있습니다. 무엇을 할 수 있는지는 직접 정하며, 앱은 아무것도 삭제할 수 없습니다. 연결은 계정의 ‘연결된 앱’에서 끊습니다.",
     },
   },
   /*
