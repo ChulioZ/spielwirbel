@@ -107,6 +107,7 @@ test('log_past_session stores exactly what logging it in the app stores', async 
 
   const out = await call(ann.token, 'log_past_session', {
     roundId: rid, gameId: games.Azul, playedOn: day, members: ['ben', seat.Sam2], guests: ['Gus'], winners: ['gus', 'Ben'], durationMinutes: 75,
+    playedAgain: true, // the app has just logged this very evening
   });
   assert.equal(out.error, undefined);
   const viaTool = last(stored().sessions);
@@ -296,9 +297,25 @@ test('start_session: a repeated call does not start it twice, another table may'
 
 test('log_past_session: an ending instead of winners, or neither', async () => {
   const log = (over) => call(ann.token, 'log_past_session', { roundId: rid, gameId: games.Azul, playedOn: '2026-03-14', members: ['Ben'], ...over });
-  assert.equal((await log({ ending: 'lost' })).ending, 'lost');
+  const lost = await log({ ending: 'lost' });
+  assert.deepEqual([lost.ending, lost.date], ['lost', '2026-03-14']);
   assert.equal(last(stored().sessions).ending, 'lost');
-  assert.equal((await log({})).ending, 'unrecorded');
+  assert.equal((await log({ playedOn: '2026-03-15' })).ending, 'unrecorded');
+});
+
+test('log_past_session: a repeated call does not count the evening twice', async () => {
+  const evening = { roundId: rid, gameId: games.Azul, playedOn: '2026-03-14', members: ['Ben', seat.Sam2], guests: ['Gus'], winners: ['Ben'] };
+  const log = (over) => call(ann.token, 'log_past_session', { ...evening, ...over });
+  const first = await log({});
+  assert.match((await log({ guests: ['gus'], winners: ['gus'] })).error, new RegExp(`already recorded.*${first.id}.*playedAgain`));
+  assert.equal(stored().sessions.length, 1);
+  for (const over of [{ playedAgain: true }, { guests: [], winners: [] }, { members: ['Ben'] }, { gameId: games.Brass }, { playedOn: '2026-03-13' }]) {
+    assert.equal((await log(over)).outcome, 'played', JSON.stringify(over));
+  }
+  // The same for an evening that is still running: it wants its result, not a second row.
+  const today = new Date().toISOString().slice(0, 10);
+  const running = await call(ann.token, 'start_session', { roundId: rid, gameId: games.Azul, members: ['Ben'] });
+  assert.match((await log({ playedOn: today, members: ['Ben'], guests: [] })).error, new RegExp(`still running.*${running.id}.*finish_session`));
 });
 
 test('add_game stores exactly what the add-game dialog stores, playing time and feed line included', async () => {

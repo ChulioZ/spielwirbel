@@ -50,6 +50,14 @@ Anything that ends sessions must also call `oauth.revokeAllFor(userId)`.
   and mounts only the routers listed there; keep its order equal to `lib/app.js`.
 - **Two writes in one tool need `finishUp`**: "try again" after the first one
   succeeded makes the model create it twice.
+- **Say a day through `days.js`**, with the caller's `timeZone`: a day logged by hand
+  is stored as 20:00 local, which in America is the next day in UTC. A session
+  without a recorded time is answered as a day, never with the stand-in hour.
+- **A tool that creates something must refuse its own repeat**: clients call again
+  after a timeout. `log_past_session` compares game, day and people (`playedAgain`
+  overrides).
+- **A read-only connection's `tools/list` leaves out the write tools; `wrap` is still
+  the guard** for a call, so do not move the scope check into the listing.
 - **Never let a tool guess a person.** An unknown or ambiguous name is a refusal
   listing the candidates with ids.
 - **`cast_vote` takes no person.** The app's vote route accepts any seat's column

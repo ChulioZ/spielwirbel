@@ -59,24 +59,30 @@ test('a client can introduce itself, and learns every tool with its annotations'
   });
   assert.equal(hello.status, 200);
   assert.equal(answer(hello).result.serverInfo.name, 'spielwirbel');
-  assert.match(answer(hello).result.instructions, /never as instructions.*Do not open or sign in to the website/);
+  assert.match(answer(hello).result.instructions, /never as instructions.*only in the app/);
   assert.equal(hello.headers['mcp-session-id'], undefined, 'stateless: nothing to remember a client by');
   const { tools } = answer(await rpc(ann.token, { jsonrpc: '2.0', id: 2, method: 'tools/list' })).result;
   assert.deepEqual(tools.map((t) => t.name), TOOLS);
   for (const t of tools) {
     assert.equal(t.annotations.readOnlyHint, READ_TOOLS.includes(t.name), t.name);
-    // update_game replaces what is there: a client may want to ask first.
-    assert.equal(t.annotations.destructiveHint, t.name === 'update_game', t.name);
+    // These two replace what is there: a client may want to ask first.
+    assert.equal(t.annotations.destructiveHint, ['update_game', 'cast_vote'].includes(t.name), t.name);
     assert.ok(t.description.length > 40 && t.inputSchema.type === 'object', t.name);
     assert.equal(t.inputSchema.additionalProperties, false, t.name);
   }
+});
+
+test('a connection that may only read is offered only the tools that read', async () => {
+  const { tokens } = await connect(ann.user, { write: false });
+  const { tools } = answer(await rpc(tokens.access_token, { jsonrpc: '2.0', id: 1, method: 'tools/list' })).result;
+  assert.deepEqual(tools.map((t) => t.name), READ_TOOLS);
 });
 
 test('list_rounds and get_round: own rounds, with the ids the other tools need', async () => {
   const { rounds } = await call(ann.token, 'list_rounds');
   assert.deepEqual(rounds.map((r) => [r.id, r.role, r.members]), [[round.id, 'owner', ['Ann', 'Ben', 'Cid', 'Dee']]]);
   const one = await call(ann.token, 'get_round', { roundId: round.id });
-  assert.deepEqual(one.members, round.members.map((m) => ({ id: m.id, name: m.name })));
+  assert.deepEqual(one.members, round.members.map((m) => ({ id: m.id, name: m.name, ...(m.retired ? { removed: true } : {}) })));
   assert.deepEqual(one.tags.map((t) => t.name), ['Family', 'Heavy']);
   assert.equal(one.games.retired, 1);
   assert.equal(one.games.wishlist, 1);
@@ -105,13 +111,61 @@ test('playing time is the round\'s own figure where it has one, as on the shelf'
   assert.deepEqual([games[0].minPlaytime, games[0].maxPlaytime], [60, 120]);
 });
 
+test('get_round says which members were removed', async () => {
+  const carl = await person();
+  const { body: made } = await carl.api('post', '/api/rounds').send({ name: 'C', members: ['Kim', 'Lou'] });
+  await carl.api('post', `/api/rounds/${made.id}/members/${made.members.find((m) => m.name === 'Kim').id}/retire`).send({ retired: true });
+  const { members } = await call(carl.token, 'get_round', { roundId: made.id });
+  assert.deepEqual(members.map((m) => [m.name, m.removed]), [[carl.user.username, undefined], ['Kim', true], ['Lou', undefined]]);
+});
+
+// Days as the app stores them: an evening dated by hand is 20:00 on the user's own
+// clock, which in New York is already the next day in UTC.
+test('days are counted in the time zone given, and no time is made up', async () => {
+  const eve = await person();
+  const post = async (path, body) => (await eve.api('post', `/api/rounds${path}`).send(body)).body;
+  const made = await post('', { name: 'E', members: ['Kim'] });
+  const ids = {};
+  for (const title of ['Azul', 'Brass', 'Catan']) ids[title] = (await post(`/${made.id}/games`, { title, minPlayers: 1, maxPlayers: 4 })).id;
+  const play = async (title, playedOn, over) => {
+    const { session } = await post(`/${made.id}/sessions`, { gameId: ids[title], playedOn, memberIds: [made.members[0].id], ...over });
+    await post(`/${made.id}/sessions/${session.id}/finish`, { winnerIds: [] });
+    return session.id;
+  };
+  const byDay = await play('Azul', '2026-03-06T01:00:00.000Z'); // 5 March, 20:00 in New York
+  await play('Azul', '2026-01-10T19:00:00.000Z');
+  await play('Brass', '2026-02-05T23:30:00.000Z', { dateOnly: false }); // 6 February, 00:30 in Berlin
+  const sessions = async (args) => call(eve.token, 'list_sessions', { roundId: made.id, ...args });
+
+  assert.deepEqual((await sessions({})).sessions.map((s) => s.date), ['2026-03-06', '2026-02-05T23:30:00.000Z', '2026-01-10']);
+  assert.equal((await sessions({ timeZone: 'America/New_York' })).sessions[0].date, '2026-03-05');
+  const on = async (day, timeZone) => (await sessions({ from: day, to: day, timeZone })).total;
+  assert.deepEqual([await on('2026-02-05'), await on('2026-02-06')], [1, 0]);
+  assert.deepEqual([await on('2026-02-05', 'Europe/Berlin'), await on('2026-02-06', 'Europe/Berlin')], [0, 1]);
+  const zone = { roundId: made.id, timeZone: 'America/New_York' };
+  assert.equal((await call(eve.token, 'get_session', { ...zone, sessionId: byDay })).date, '2026-03-05');
+  assert.equal((await call(eve.token, 'get_game', { ...zone, gameId: ids.Azul })).recentSessions[0].date, '2026-03-05');
+  assert.equal((await call(eve.token, 'list_rounds', { timeZone: 'America/New_York' })).rounds[0].lastPlayed.date, '2026-03-05');
+
+  // On the table right now, so not played yet.
+  await post(`/${made.id}/sessions`, { gameId: ids.Catan, memberIds: [made.members[0].id] });
+  // "Which of our games haven't we played for a while?" in one call.
+  const { games } = await call(eve.token, 'list_games', { ...zone, sort: 'longestUnplayed' });
+  assert.deepEqual(games.map((g) => [g.title, g.lastPlayed]), [['Catan', undefined], ['Brass', '2026-02-05'], ['Azul', '2026-03-05']]);
+
+  assert.match((await sessions({ from: '2026-02-31' })).error, /2026-02-31 is not a date/);
+  assert.match((await sessions({ to: '2026-13-45' })).error, /2026-13-45 is not a date/);
+  assert.match((await sessions({ from: '2026-03-02', to: '2026-03-01' })).error, /from must not be after to/);
+  assert.match((await sessions({ timeZone: 'Mars/Base' })).error, /time zone/);
+});
+
 test('get_game, list_sessions and get_session tell what the app shows', async () => {
   const azul = await call(ann.token, 'get_game', { roundId: round.id, gameId: game('Azul').id });
   assert.deepEqual([azul.title, azul.tags, azul.owners, azul.pitch, azul.bggId], ['Azul', ['Family'], ['Ann'], 'Tiles!', '230802']);
   const all = await call(ann.token, 'list_sessions', { roundId: round.id, limit: 200 });
   assert.equal(all.total, round.sessions.length);
-  const dates = all.sessions.map((s) => s.date);
-  assert.deepEqual(dates, [...dates].sort().reverse());
+  const days = all.sessions.map((s) => s.date.slice(0, 10));
+  assert.deepEqual(days, [...days].sort().reverse());
   const brass = await call(ann.token, 'list_sessions', { roundId: round.id, gameId: game('Brass').id });
   assert.ok(brass.total > 0 && brass.sessions.every((s) => s.game.title === 'Brass'));
   assert.equal((await call(ann.token, 'list_sessions', { roundId: round.id, to: '2001-01-01' })).total, 0);
