@@ -47,7 +47,7 @@ test('trophies: the Pokale tab, the hub\'s Abzeichen line and every Abzeichen le
     assert.equal(tabs(dom).length, hidden ? 3 : 4, 'the other three tabs stay');
     const railTabs = [...dom.app.querySelectorAll('.rail__group .rail__item')].map((a) => a.getAttribute('href'));
     assert.equal(railTabs.some((h) => h.endsWith('/pokale')), !hidden, 'the rail follows the dock');
-    assert.equal(dom.call('hubBadgeLine', round) === null, hidden, 'the Zuletzt-gespielt Abzeichen line');
+    assert.equal(dom.call('hubBadgeLine', round, round.sessions[0]) === null, hidden, 'the Zuletzt-gespielt Abzeichen line');
     dom.app.innerHTML = '';
     dom.call('renderChronikTab', round, []);
     assert.equal(dom.app.querySelectorAll('.chronik-row--badge').length > 0, !hidden, 'the Chronik’s badge rows');

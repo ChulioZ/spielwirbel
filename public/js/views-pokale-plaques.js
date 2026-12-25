@@ -23,7 +23,7 @@
 'use strict';
 
 // The round's latest finished session, by when it was played — the order
-// badgeContext and fillBadgeMoment use, so the three agree on „latest".
+// fillBadgeMoment uses, so the two agree on „latest".
 function pokaleLatestSession(finished) {
   return [...finished]
     .sort((a, b) => String(a.createdAt || '').localeCompare(String(b.createdAt || '')))
@@ -40,8 +40,8 @@ function pokaleLatestSession(finished) {
    Marks come from `newSince`, the result moment's derivation. Two tiers of
    one mark crossed in one evening are one item at the higher tier, and a
    retired member's marks are left out — both exactly as the Start tab's
-   „N neue Abzeichen" counts (hubBadgeLine's `isNew` over active members), so
-   the band names as many marks as that line promises.
+   „N neue Abzeichen" counts (hubBadgeLine's entries of active members), so
+   the band names as many marks as that line promises for the same session.
 
    A RECORD is new only when this session took it from someone: the longest
    session must be LONGER than every earlier one (equalling it is no record),

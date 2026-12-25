@@ -63,12 +63,26 @@ test('the marks the latest session earned: one item per mark, as many as Start p
   const items = [...band(dom).querySelectorAll('.pokale-news__item[data-kind="badge"]')];
   assert.equal(items.length, marks.length);
   // Start's „Zuletzt gespielt" line counts the same marks (hubBadgeLine).
-  const hub = dom.call('hubBadgeLine', r).textContent;
+  const hub = dom.call('hubBadgeLine', r, r.sessions[0]).textContent;
   assert.match(hub, new RegExp(`\\b${marks.length} neue`), `Start says „${hub.trim()}"`);
   assert.equal(band(dom).querySelector('.pokale-news__title').textContent, 'Neu seit Catan · 01.07.2026');
   // A mark opens its holder's collection.
   items[0].click();
   assert.ok(dom.document.querySelector('.badge-collection'), 'the mark opens no collection');
+});
+
+test('Start and the band count alike: a two-tier mark once, a retired member never (#1913)', (t) => {
+  const r = badgeRound([night('s1', 1)]);
+  r.members[1].retired = true;
+  const dom = boot(t, r);
+  // No real evening crosses two tiers at once, so the derivation is stubbed.
+  dom.run(`roundBadges = () => {
+    const e = (key, holder, ...tiers) => ({ key, holder, state: 'earned', isNew: true, tier: tiers[tiers.length - 1],
+      history: tiers.map((tier) => ({ tier, sessionId: 's1', at: '2026-07-01T20:00:00.000Z' })) });
+    return { round: [e('sessions', 'round', 10, 25)], members: { m1: [e('firstWin', 'member', null)], m2: [e('founder', 'member', null)] } };
+  };`);
+  assert.equal(news(dom).items.filter((x) => x.kind === 'badge').length, 2, 'the band: the round’s mark and Anna’s');
+  assert.equal(dom.call('hubBadgeLine', r, r.sessions[0]).textContent.trim(), '2 neue Abzeichen');
 });
 
 test('two tiers of one mark in one session are ONE item, at the higher tier', async (t) => {

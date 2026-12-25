@@ -89,7 +89,7 @@ async function placements(t, design) {
   // which is Ocean's standings and so its own markup by design.
   out.section = dom.app.querySelector('#abzeichen-round').outerHTML;
   out.member = dom.call('memberCardBadges', r, r.members[1]).outerHTML;
-  out.hub = dom.call('hubBadgeLine', r).outerHTML;
+  out.hub = dom.call('hubBadgeLine', r, r.sessions[r.sessions.length - 1]).outerHTML;
   out.chronik = dom.call('chronikBadgeRows', r, [...dom.call('badgeChronikIndex', r, []).values()][0])
     .map((el) => el.outerHTML).join('');
   const el = dom.document.createElement('section');

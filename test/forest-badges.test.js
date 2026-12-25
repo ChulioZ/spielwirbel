@@ -70,7 +70,7 @@ async function surfaces(t, design) {
   out.card = card ? squash(card.outerHTML) : '';
   out.tischkarte = squash(dom.call('memberCardBadges', r, r.members[0]).outerHTML);
   out.chronik = dom.call('chronikBadgeRows', r, dom.call('badgeChronikIndex', r).get('s3')).map((row) => squash(row.outerHTML)).join('');
-  out.hub = squash(dom.call('hubBadgeLine', r).outerHTML);
+  out.hub = squash(dom.call('hubBadgeLine', r, r.sessions[r.sessions.length - 1]).outerHTML);
   out.account = squash(dom.call('profileCardBadges', accountBadges({ sessions: 41, wins: 11, rounds: 3, gamesPlayed: 9 }, CREATED, NOW), CREATED, 'Lea').outerHTML);
   await dom.call('showResults', r, r.sessions[r.sessions.length - 1], r.games, false);
   out.moment = squash(dom.app.querySelector('.badge-moment').outerHTML);
