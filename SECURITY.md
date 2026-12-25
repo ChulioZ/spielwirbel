@@ -67,7 +67,8 @@ Security issues especially relevant given the current architecture:
   in their own browser, a code or token that works twice or after it was revoked,
   a code reaching an address the app did not register, a token doing more than was
   approved, an `/mcp` token opening `/api` or a web session opening `/mcp`, one
-  account's token reading another's data, and a code or token in the logs. That
+  account's token reading another's data or the votes of a session still
+  collecting them, and a code or token in the logs. That
   anyone can register an app, and choose the name it shows, is by design: the
   consent screen also shows where the answer goes.
 - **The weekly quiz's answer key** (#743). `GET /api/quiz/sample` is public by

@@ -113,6 +113,9 @@ lib/
     oauth-json.js    the OAuth store (#1898): registered AI apps, pending
     oauth-postgres.js requests, grants and hashed codes/tokens — global, one
                      module per backend, spread into json.js / postgres.js
+    mcp-usage-json.js     how often each MCP tool is called (#1898), as sums
+    mcp-usage-postgres.js per day and tool with no account in them — one
+                     module per backend, plus the panel's figures
     import-copy.js   what travels when a new round imports another round's
                      games (#921) — shared by both backends so a copy carries
                      the same fields whichever one is running
@@ -409,6 +412,13 @@ lib/
                      clients; approve / deny, token check, revoke-all, purge
     adapter.js       its storage adapter: hashes every credential, consumes
                      a code or refresh token exactly once
+  mcp/               the MCP server behind /mcp (#1898), on the official SDK
+    index.js         one fresh server per request: registers the tools, checks
+                     the right, hides faults, counts the call
+    tools.js         the tools: schema, description, what each one reads
+    shape.js         the answers, built field by field (what an app may see)
+    scores.js        a round's shelf scores and plays, computed per call
+    tool-names.js    the tool list, shared with the usage counter
   legal.js           server-rendered Impressum / privacy policy /
                      Nutzungsbedingungen in DE + EN (issues #134/#140)
   account-design.js  which design an account wears (resolved against the
@@ -521,7 +531,7 @@ lib/
                                              revoke; 404 unless ACCOUNTS_ENABLED)
     mcp.js           /mcp                   (#1898: the endpoint an AI client
                                              calls; bearer guard for our own
-                                             OAuth tokens only)
+                                             OAuth tokens only, own limits)
     friends.js       /api/account/friends   (friendships + Freundeskreis feed:
                                              send / accept / decline / unfriend,
                                              list, feed paged by ?before= (#325, #1357) —

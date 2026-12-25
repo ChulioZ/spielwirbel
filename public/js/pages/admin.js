@@ -490,6 +490,7 @@
        sessions are counted apart and in none of the three session lines (the
        repo's lastWeekOf says why). */
     const w = a.lastWeek;
+    const ai = m.mcp;
     const woche = {
       title: 'Letzte sieben Tage',
       total: null,
@@ -508,6 +509,7 @@
         line('Chat-Nachrichten', w.messages, null),
         // Between friends, counted apart from the round chat (#1783).
         line('Direktnachrichten', w.directMessages, null),
+        line('Aufrufe durch KI-Apps', ai.callsWeek, null),
       ],
     };
 
@@ -522,6 +524,10 @@
         line('mit Preisalarm', a.accountsWithPriceWatch, accounts),
         // Web push (#1785): accounts with at least one subscribed device.
         line('mit Push-Abo', a.accountsWithPush, accounts),
+        // AI apps connected over MCP (#1898), then two shares of those accounts.
+        line('KI-App verbunden', ai.accounts, accounts),
+        line('mit Schreibrecht', ai.accountsWrite, ai.accounts, 1),
+        line('in 7 Tagen genutzt', ai.accountsActiveWeek, ai.accounts, 1),
         /* „Einfacher Modus" (#1646): accounts hiding at least one feature,
            then — as shares of THOSE — komplett and the EFFECTIVE hide per
            feature (an „alles aus" account counts on every line it did not
@@ -665,7 +671,24 @@
       ],
     };
 
-    return [woche, konten, designs, runden, spiele, sessionen, rest];
+    /* What connected AI apps do (#1898): calls summed per day and tool, never by
+       account, so no line can say who made one. Tool names come from the code
+       (lib/mcp/tool-names.js); app names never appear, because whoever registers
+       an app types its name. The last two lines are no share of the month. */
+    const aufrufe = {
+      title: 'Aufrufe durch KI-Apps (30 Tage)',
+      total: ai.callsMonth,
+      lines: [
+        line('lesend', ai.readsMonth, ai.callsMonth),
+        line('schreibend', ai.writesMonth, ai.callsMonth),
+        line('fehlgeschlagen', ai.failedMonth, ai.callsMonth),
+        ...Object.entries(ai.byToolMonth).map(([tool, n]) => line(tool, n, ai.callsMonth)),
+        line('Aufrufe seit Beginn', ai.callsTotal, null),
+        line('bestehende Verbindungen', ai.connections, null),
+      ],
+    };
+
+    return [woche, konten, designs, runden, spiele, sessionen, aufrufe, rest];
   }
 
   async function loadStatus() {

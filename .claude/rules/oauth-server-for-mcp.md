@@ -4,6 +4,7 @@ paths:
   - "lib/routes/oauth.js"
   - "lib/routes/connected-apps.js"
   - "lib/routes/mcp.js"
+  - "lib/mcp/**"
   - "lib/repo/oauth-*.js"
   - "public/js/views-connect.js"
 ---
@@ -37,6 +38,21 @@ paths:
   the ask only pre-ticks the box.
 
 Anything that ends sessions must also call `oauth.revokeAllFor(userId)`.
+
+## The tools behind it (`lib/mcp/`)
+
+- **A round is reached only through `openRound`** (`tools.js`): it resolves shared
+  rounds and hides running votes. A tool calling `getRound` itself loses both.
+- **Answers are built field by field in `shape.js`**, never a stored object passed
+  on, so a new stored field stays private until someone adds it there.
+- **Batches are refused** (`lib/routes/mcp.js`): one request with hundreds of calls
+  would cost the account's limit a single unit.
+- **`/mcp` is outside the global limiter** and brings its own two. Per IP, only
+  calls WITHOUT a valid token count: a hosted service's users share its addresses.
+- **Usage is stored as sums per day and tool** (`mcp_usage`), with no account in it,
+  so `ADMIN_EXCLUDE_TENANTS` applies when counting and cannot be applied later.
+- **A new tool** needs its name in `tool-names.js`; `test/mcp.test.js`'s tenant
+  test then goes red until the tool has its line there.
 
 The library is ESM-only and loaded through `import()`; it is built once per
 issuer + secret. Its session cookie is stripped on purpose: no session is kept, so

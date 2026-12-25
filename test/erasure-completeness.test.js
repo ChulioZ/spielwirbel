@@ -96,6 +96,7 @@ const GLOBAL_DISPOSITION = {
   // #1898: connected AI apps. Exported by name, scope and dates only — never an id
   // or a token hash. Rows of no account (clients, pending consents) age out.
   oauth_records: { erase: true, export: true },
+  mcp_usage: { erase: false, export: false, why: 'MCP calls summed per day and tool (#1898); no account, tenant, app or argument' },
   quiz_rounds: {
     erase: false,
     export: false,
