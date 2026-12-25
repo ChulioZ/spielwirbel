@@ -93,6 +93,12 @@ const STATUS = (over = {}) => ({
         sessionsImported: 14, roundsShared: 2, friendships: 3, messages: 19, directMessages: 6,
       },
     },
+    // #1898: writes and failures differ from every neighbour, on purpose.
+    mcp: {
+      connections: 7, accounts: 5, accountsWrite: 2, accountsActiveWeek: 3,
+      callsWeek: 16, callsMonth: 50, callsTotal: 90, readsMonth: 45, writesMonth: 5, failedMonth: 4,
+      byToolMonth: { list_rounds: 20, get_round: 25 },
+    },
     designAdoption: { byDesign: { ...DESIGNS } },
     social: { sharedRounds: 2, invitationsOpen: 1, friendships: 5, friendshipsWithMessages: 2 },
     demo: { live: 1, max: 5 },
@@ -224,7 +230,7 @@ test('each figure lands on the card whose question it answers', async (t) => {
     '„Grenzen & Kontingente" is what is close to refusing a user, plus the runtime');
   assert.deepEqual(groups(doc).map((c) => c.title),
     ['Letzte sieben Tage', 'Konten', 'Design-Auswahl beantwortet', 'Runden', 'Spiele', 'Sessions',
-      'Freundschaften & Einladungen'],
+      'Aufrufe durch KI-Apps (30 Tage)', 'Freundschaften & Einladungen'],
     '„Funktionsnutzung" opens on the seven-day card, then one card per parent population (#1480)');
 });
 
@@ -322,6 +328,7 @@ test('every card renders exactly: parent first, then count + share of its parent
         ['Neue Freundschaften', '3', '', 0],
         ['Chat-Nachrichten', '19', '', 0],
         ['Direktnachrichten', '6', '', 0],
+        ['Aufrufe durch KI-Apps', '16', '', 0],
       ],
     },
     {
@@ -333,6 +340,9 @@ test('every card renders exactly: parent first, then count + share of its parent
         ['BG-Stats-Weitergabe', '4', '10 %', 0],
         ['mit Preisalarm', '6', '15 %', 0],
         ['mit Push-Abo', '5', '13 %', 0],
+        ['KI-App verbunden', '5', '13 %', 0],
+        ['mit Schreibrecht', '2', '40 %', 1],
+        ['in 7 Tagen genutzt', '3', '60 %', 1],
         ['Einfacher Modus', '5', '13 %', 0],
         ['komplett', '1', '20 %', 1],
         // One line per feature, in the shared list's order (#1646).
@@ -399,6 +409,19 @@ test('every card renders exactly: parent first, then count + share of its parent
         ['Spiel gewählt', '20', '71 %', 1],
         ['Ergebnis erfasst', '9', '32 %', 1],
         ['abgebrochen', '3', '11 %', 1],
+      ],
+    },
+    {
+      title: 'Aufrufe durch KI-Apps (30 Tage)',
+      total: '50',
+      lines: [
+        ['lesend', '45', '90 %', 0],
+        ['schreibend', '5', '10 %', 0],
+        ['fehlgeschlagen', '4', '8 %', 0],
+        ['list_rounds', '20', '40 %', 0],
+        ['get_round', '25', '50 %', 0],
+        ['Aufrufe seit Beginn', '90', '', 0],
+        ['bestehende Verbindungen', '7', '', 0],
       ],
     },
     {
@@ -509,6 +532,7 @@ test('a fresh instance renders „—" for every share, never NaN or „0 / 0"',
       roundsByFinished: { none: 0, one: 0, many: 0 },
       lastWeek: Object.fromEntries(Object.keys(zero.adoption.lastWeek).map((k) => [k, 0])),
     },
+    mcp: { ...Object.fromEntries(Object.keys(zero.mcp).map((k) => [k, 0])), byToolMonth: { list_rounds: 0 } },
     designAdoption: { byDesign: { klassisch: 0 } },
     social: { sharedRounds: 0, invitationsOpen: 0, friendships: 0, friendshipsWithMessages: 0 },
   };
@@ -516,13 +540,13 @@ test('a fresh instance renders „—" for every share, never NaN or „0 / 0"',
   t.after(() => dom.window.close());
 
   const cards = groups(doc);
-  assert.equal(cards.length, 7, 'the adoption card did not render at all on empty data');
+  assert.equal(cards.length, 8, 'the adoption card did not render at all on empty data');
   const text = doc.getElementById('adoptionGrid').textContent;
   assert.equal(/NaN|Infinity/.test(text), false, `the empty card rendered ${text}`);
   assert.equal(/0 \/ 0/.test(text), false, 'a 0 / 0 claims a share of nothing');
   // The five population cards — the seven-day card and the rest card have no parent.
   assert.deepEqual(cardOf(doc, 'Letzte sieben Tage').lines.map(([, n, share]) => [n, share]),
-    Array(10).fill(['0', '']), 'a quiet week reads 0, never a share');
+    Array(11).fill(['0', '']), 'a quiet week reads 0, never a share');
   // The rest card's one share (#1783) over zero friendships.
   assert.deepEqual(cardOf(doc, 'Freundschaften & Einladungen').lines[1], ['mit Direktnachricht', '0', '—', 1]);
   for (const card of cards.slice(1, 6)) {

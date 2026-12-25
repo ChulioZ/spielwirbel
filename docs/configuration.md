@@ -53,6 +53,9 @@ not count, issue #1836), and
 `CLIENT_ERROR_RATE_LIMIT_MAX` (browser-side fault reports, per 15 min, default
 20 — see below), and
 `MCP_RATE_LIMIT_MAX` (calls to `/mcp`, per **account** per 15 min, default 300),
+`MCP_AUTH_RATE_LIMIT_MAX` (calls to `/mcp` without a valid token, per IP per
+15 min, default 300; `/mcp` is outside `RATE_LIMIT_MAX`, because everyone using
+one hosted AI service arrives from the same few addresses),
 `OAUTH_REGISTER_RATE_LIMIT_MAX` (AI apps registering, per IP per 15 min, default
 60) and `OAUTH_TOKEN_RATE_LIMIT_MAX` (token exchanges and revocations, per IP
 per 15 min, default 300) — see below.
@@ -67,9 +70,14 @@ therefore be the address clients really use, and the keys are derived from
 `SESSION_SECRET` — changing it ends every pending request. With accounts off, all
 of these endpoints answer 404.
 
+A connected app can read the rounds the account can open, its own and the ones
+shared with it: `list_rounds`, `get_round`, `list_games`, `get_game`,
+`list_sessions` and `get_session`. The operator panel shows how many accounts have
+an app connected and how often each tool is called, as sums only.
+
 - Hosted clients reach you from a few shared addresses, so the two per-IP
   ceilings are well above the login form's. The global `RATE_LIMIT_MAX` also
-  counts these requests per IP.
+  counts the `/oauth/*` requests per IP, but not `/mcp`.
 - Access tokens last an hour, refresh tokens 30 days from their last use, and an
   app nobody approved is dropped after 30 days. The account holder can disconnect
   an app under "Connected apps"; a password change or reset, a suspension and
@@ -391,11 +399,12 @@ against each, and the Node version the answering process is running.
 **Funktionsnutzung** answers "is any of this being used". It opens on
 **Letzte sieben Tage** — registrations, active accounts (a session token issued
 in the window, so app use rather than logins), sessions started / played / cancelled
-(imports excluded) and imported, newly shared rounds, new friendships and chat
-messages over the last 7 × 24 hours — then one card per
+(imports excluded) and imported, newly shared rounds, new friendships, chat
+messages and calls by connected AI apps over the last seven days — then one card per
 population (issue #1480, lines revised in #1823): **Konten** (verified, passkey,
-BG Stats hand-off, price alert, simple mode, this week's quiz, no round yet), the
-accounts that **answered the design chooser** (one line per offered design),
+BG Stats hand-off, price alert, AI app connected, simple mode, this week's quiz, no round yet), the
+accounts that **answered the design chooser** (one line per offered design), the
+**calls by AI apps** of the last 30 days (reading, writing, failed, per tool),
 **Runden** (shared, holding a valid invite link, with a chat message, group
 challenge used — and active —, draw boost on, a guest game brought along, each
 of the three shelf states, and how many sessions each round has played),

@@ -14,6 +14,7 @@ require('./support/repo-contract')(repo);
 require('./support/direct-messages-contract')(repo);
 require('./support/push-contract')(repo);
 require('./support/oauth-contract')(repo);
+require('./support/mcp-usage-contract')(repo);
 
 /*
  * The half the shared contract cannot reach (#744).

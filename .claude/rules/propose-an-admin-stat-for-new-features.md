@@ -33,7 +33,7 @@ Four constraints on what may be proposed:
 
 - **Name its parent population.** „Funktionsnutzung" is one card per
   denominator since #1480 — Konten, Design-Auswahl beantwortet, Runden, Spiele,
-  Sessions — so a proposed figure is a LINE on the card for the population it
+  Sessions, Aufrufe durch KI-Apps — so a proposed figure is a LINE on the card for the population it
   counts (count + share of it), or an indented line under an existing figure
   when it is a share of that subset. A bare count with no parent is what the
   card was cleaned of: „18 Runden" cannot be read without knowing how many
