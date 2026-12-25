@@ -45,6 +45,13 @@ Anything that ends sessions must also call `oauth.revokeAllFor(userId)`.
   rounds and hides running votes. A tool calling `getRound` itself loses both.
 - **Answers are built field by field in `shape.js`**, never a stored object passed
   on, so a new stored field stays private until someone adds it there.
+- **A write tool calls the app's own route** (`api.js`), never the repo: role,
+  quota, badges and feed are then the UI's. `callApi` takes the identity from `ctx`
+  and mounts only the routers listed there; keep its order equal to `lib/app.js`.
+- **Two writes in one tool need `finishUp`**: "try again" after the first one
+  succeeded makes the model create it twice.
+- **Never let a tool guess a person.** An unknown or ambiguous name is a refusal
+  listing the candidates with ids.
 - **Batches are refused** (`lib/routes/mcp.js`): one request with hundreds of calls
   would cost the account's limit a single unit.
 - **`/mcp` is outside the global limiter** and brings its own two. Per IP, only

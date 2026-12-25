@@ -66,7 +66,8 @@ Security issues especially relevant given the current architecture:
   account. In scope: getting a token without the account holder approving that app
   in their own browser, a code or token that works twice or after it was revoked,
   a code reaching an address the app did not register, a token doing more than was
-  approved, an `/mcp` token opening `/api` or a web session opening `/mcp`, one
+  approved (a read-only one changing anything, or any one doing more than the
+  account's role in that round allows), an `/mcp` token opening `/api` or a web session opening `/mcp`, one
   account's token reading another's data or the votes of a session still
   collecting them, and a code or token in the logs. That
   anyone can register an app, and choose the name it shows, is by design: the

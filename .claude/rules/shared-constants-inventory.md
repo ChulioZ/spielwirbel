@@ -975,6 +975,12 @@ holds back as an outlier — or say „Wird geprüft" for one it counts — with
 nothing red. The ratio checks apply only while both numbers are positive; a copy
 without that guard would hold back every below-zero score of a lowest-wins game.
 
+**The forty-ninth is `public/js/owner-picker.js`** (#1898): `ownerPresetFor`,
+who the add-game dialog pre-selects as owner. The MCP tool `add_game`
+(`lib/mcp/write-tools.js`) sends the same default. Logic, nothing validated: the
+create route stores the owners it is sent as the person's next default, so a copy
+that drifted (or sending none) would silently rewrite that default.
+
 **Each new instance must be named above.** `test/rule-enumerations.test.js`
 asserts every `require('../public/js/…')` under `lib/routes/` and `lib/` appears
 in it, because the list had already gone stale by one before anyone noticed. The
