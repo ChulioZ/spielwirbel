@@ -601,8 +601,7 @@ function showStartSession(round, prefill) {
        on the press. It never holds the lobby — #1122 removed exactly that — so
        on a fast connection the lobby replaces it mid-turn, which is correct:
        the turn is feedback on the press, not a wait. Removed and re-added so a
-       second draw after a failed one turns again. The rest of the ritual, the
-       drawn games dealt out, is the lobby's `data-dealt` below. */
+       second draw after a failed one turns again. */
     if (tisch) {
       const goBtn = form.querySelector('#go');
       goBtn.classList.remove('is-whirling');
@@ -642,7 +641,7 @@ function showStartSession(round, prefill) {
       // shareable link for everyone voting from their own phone — so there is no
       // longer a mode to choose before the draw. The drawn games stay secret: the
       // lobby renders a COUNT, never a title.
-      showSessionLobby(round, data.session, false, tisch || ocean);
+      showSessionLobby(round, data.session);
     } catch (e) {
       toast(e.message, { tone: 'error' });
     } finally {

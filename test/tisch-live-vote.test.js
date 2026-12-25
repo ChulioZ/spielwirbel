@@ -9,9 +9,9 @@
  * test/a11y-contrast.test.js measures every token it names. A rule added here
  * is picked up by all three without anyone editing a list.
  *
- * What none of them can see is the five claims below. Three are about the
+ * What none of them can see is the claims below. Some are about the
  * CONTRACT between the view and the stylesheet — the view renders elements for
- * every design and exactly one design draws them — and two are about the
+ * every design and exactly one design draws them — and some about the
  * package promising something the app's data cannot keep.
  */
 
@@ -82,54 +82,7 @@ async function lobby(t, { round = roundFixture(), session = sessionFixture() } =
 
 const textOf = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : null);
 
-/* 1 — ONE BOX PER DRAWN GAME, FILLED PER RATED CARD.
- *
- * T4.3 draws three states (gewertet · dran · offen) and its own fixture has
- * Jonas at [1,1,0]. Until #1891 the app could not produce that — a column was
- * written in one request at the end of the run. Since every tap is saved, the
- * round read carries `voteProgress`, a COUNT per person (never which games and
- * never the values), so a half-rated row is real and is drawn as such. The
- * boxes fill in draw order, which says nothing about which games were rated.
- *
- * The assertion pins three states and the count following the draw (not a
- * literal 3).
- */
-test('each person gets one box per drawn game, filled per rated card', async (t) => {
-  const dom = await lobby(t, { session: sessionFixture({ votedIds: ['m2'], voteProgress: { m2: 3, m3: 1 } }) });
-  const rows = [...dom.app.querySelectorAll('.live-person')];
-  assert.equal(rows.length, 4, 'four seats');
-
-  const filled = rows.map((row) => {
-    const dots = [...row.querySelectorAll('.live-person__dot')];
-    assert.equal(dots.length, 3, 'one box per drawn game');
-    return dots.map((d) => (d.classList.contains('is-done') ? 1 : 0)).join('');
-  });
-  assert.deepEqual(filled, ['000', '111', '100', '000']);
-  assert.deepEqual(rows.map((r) => r.classList.contains('is-voted')), [false, true, false, false],
-    'only a COMPLETE column counts as voted');
-
-  assert.deepEqual(
-    rows.map((r) => textOf(r.querySelector('.live-person__progress'))),
-    ['0 von 3 gewertet', '3 von 3 gewertet', '1 von 3 gewertet', '0 von 3 gewertet']
-  );
-  assert.deepEqual(
-    rows.map((r) => textOf(r.querySelector('.live-person__state'))),
-    ['offen', 'abgestimmt', 'wertet gerade, 1 von 3', 'offen']
-  );
-});
-
-/* A two-game session must say "von 2". Pinning the count against a DIFFERENT
- * draw is what makes the assertion above about the draw rather than about the
- * number three, which the fixture would otherwise satisfy by coincidence.
- */
-test('the box count follows the draw, not a fixed three', async (t) => {
-  const dom = await lobby(t, { session: sessionFixture({ gameIds: ['g1', 'g2'] }) });
-  const row = dom.app.querySelector('.live-person');
-  assert.equal(row.querySelectorAll('.live-person__dot').length, 2);
-  assert.equal(textOf(row.querySelector('.live-person__progress')), '0 von 2 gewertet');
-});
-
-/* 2 — THE WAITING LINE NAMES WHO IS MISSING, AND STOPS NAMING PAST THREE.
+/* 1 — THE WAITING LINE NAMES WHO IS MISSING, AND STOPS NAMING PAST THREE.
  *
  * The issue's own acceptance criterion is that the reason names the person.
  * The upper branch is the half a spec has to hold: six names is a paragraph
@@ -166,7 +119,7 @@ test('the waiting line is gone once every vote is in', async (t) => {
   assert.equal(dom.app.querySelector('.live-vote__panel-head'), null, 'and so is the sharing offer');
 });
 
-/* 3 — „ERGEBNIS ZEIGEN" IS NEVER DISABLED, WHATEVER THE SHEET DRAWS.
+/* 2 — „ERGEBNIS ZEIGEN" IS NEVER DISABLED, WHATEVER THE SHEET DRAWS.
  *
  * T6.5 draws the button `disabled` while someone is still open; T4.3 draws the
  * same button live with the same line beneath it. The two sheets disagree, and
@@ -187,7 +140,7 @@ test('the close button stays enabled while people are still open', async (t) => 
   assert.ok(!close.hasAttribute('disabled'));
 });
 
-/* 4 — THE GUEST NOTE IS ABOUT SESSION GUESTS, AND NOTHING ELSE.
+/* 3 — THE GUEST NOTE IS ABOUT SESSION GUESTS, AND NOTHING ELSE.
  *
  * T4.3 says „Mia stimmt ohne Konto ab". Who is actually holding the shared link
  * is not knowable — any participant may claim any open name on it — so the only
@@ -213,7 +166,7 @@ test('the guest note names the session guests and is absent without them', async
   assert.ok(!/Anna|Ben|Chris|Dana/.test(textOf(note)));
 });
 
-/* 5 — EVERY ELEMENT KLASSISCH HIDES MUST BE GIVEN A `display` BY THE DESIGN.
+/* 4 — EVERY ELEMENT KLASSISCH HIDES MUST BE GIVEN A `display` BY THE DESIGN.
  *
  * The view renders Der Tisch's extra content for every design and styles.css
  * hides it, which is the shape #1191 established. The failure that shape invites
@@ -222,7 +175,7 @@ test('the guest note names the session guests and is absent without them', async
  * styles.css's `none` standing, so the element is styled, measured by the
  * contrast sweep, and never painted anywhere.
  *
- * Derived from the stylesheet rather than listed, so a sixth hidden element
+ * Derived from the stylesheet rather than listed, so another hidden element
  * tomorrow is covered without anyone editing this test.
  */
 test('every element the app hides by default is switched on by the design that renders it', () => {
@@ -236,7 +189,7 @@ test('every element the app hides by default is switched on by the design that r
       if (hit) hidden.push(sel);
     }
   }
-  assert.ok(hidden.length >= 5, `expected the hidden set, found ${hidden.length}`);
+  assert.ok(hidden.length >= 4, `expected the hidden set, found ${hidden.length}`);
 
   const missing = hidden.filter((sel) => {
     const re = new RegExp(`${sel.replace('.', '\\.')}\\s*\\{[^{}]*display:`);
@@ -303,7 +256,7 @@ test('the panel reproduces the actions column spacing from one shared value', as
   );
 });
 
-/* 6 — /vote/<token> WEARS THE FACE, NOT THE VIEWER'S OWN DESIGN.
+/* 5 — /vote/<token> WEARS THE FACE, NOT THE VIEWER'S OWN DESIGN.
  *
  * This is the app's one public, account-free surface, and until #1192 it wore
  * whatever design the browser happened to be carrying: `bootApp()` applies the
@@ -340,26 +293,15 @@ test('the vote-link page forces the face design over whatever the viewer wears',
   );
 });
 
-/* #1719: the roster at the lobby's detail width. Rows of two once two fit;
-   „Für …" goes on the state line, with the count beside the boxes, only in a
-   single row the container query says is wide (#1817 made the key-on-its-own-
-   line row the default). Each claim is derived from the sheet's own numbers,
-   so retuning one without the other goes red. */
-test('from 1280px the roster flows into rows of two, and a row keeps the key inline and the name its room', () => {
+/* #1719: from the lobby's detail width the roster flows into rows of two. What a
+   row holds, in this design and every other, is test/lobby-person-rows.test.js. */
+test('from 1280px the roster flows into rows of two beside the panel', () => {
   const G = ':root[data-design="tisch"][data-scheme="dark"]';
   assertRosterReflow(TISCH, {
-    container: 'tisch-roster',
     sel: {
       roster: `${G} .live-vote > .live-vote__people`,
       people: `${G} .live-vote__people`,
       split: `${G} .live-vote:has(.live-vote__panel)`,
-      row: `${G} .live-vote__people > .live-person`,
-      rowBase: `${G} .live-person`,
-      progress: `${G} .live-person > .live-person__progress`,
-      key: `${G} .live-person > .live-vote__hotseat-btn`,
-      name: `${G} .live-person > .live-person__name`,
-      avatar: `${G} .live-person__avatar`,
-      dots: `${G} .live-person__dots`,
       panel: `${G} .live-vote > .live-vote__panel`,
     },
   });

@@ -4332,26 +4332,34 @@
 }
 
 /* --- The live vote -----------------------------------------------------------
-   The roster as rows on the water, each with one bubble per drawn game — the
-   pearls O4.2 draws beside a name. As on Der Tisch they are the person's state
-   spread over the games, all filled or all open: a column is written in one
-   request at the end of a card run, so `votedIds` is binary and a half-filled
-   row would be a state that does not exist (views-session-live.js). */
+   The roster as rows on the water. O4.2 draws one pearl per drawn game beside
+   each name; those were built and taken out again (#1916, operator decision),
+   since the state line says the same in words. */
 :root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-vote__people {
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
+/* The row (#1916): avatar, then the name over its state as ONE block, then „Für …"
+   at the right edge. It wraps, so where the three do not fit the key takes a line
+   of its own with its whole label.
+
+   The block's basis is what makes that happen: `flex: 1` would be a basis of 0,
+   which always „fits", so the row would never wrap and the name would be squeezed
+   to nothing instead (.claude/rules/flex-1-zero-basis-never-wraps.md). */
 :root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-person {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 14px;
-  row-gap: 2px;
+  flex-wrap: wrap;
+  gap: 8px 14px;
   padding: 12px 16px;
   border: none;
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow-1);
+}
+:root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-person__who {
+  display: grid;
+  flex: 1 1 9.5rem;
+  min-width: 0;
+  row-gap: 2px;
 }
 /* Ocean's avatar ring (#1211's `.avatar` rule, which these do not carry): the
    member colour under a transparent border, the raised surface inset over the
@@ -4370,30 +4378,19 @@
   border-width: 2px;
 }
 :root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-person .live-person__avatar {
-  grid-row: 1 / 3;
   width: 44px;
   height: 44px;
   font-size: 15px; /* glyph, not type */
 }
-:root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-person__name {
-  grid-column: 2;
-  grid-row: 1;
-  font-size: var(--text-lg);
-}
-:root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-person__state {
-  grid-column: 2;
-  grid-row: 2;
-  justify-self: start;
-}
+:root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-person__name { font-size: var(--text-lg); }
+:root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-person__state { justify-self: start; }
 :root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-person.is-voted { background: var(--surface); }
-/* „Für …" on the person's own row (#1574), under the state — the same line Der
-   Tisch gives it, and for its reason: a column of its own would misalign the
-   rows that carry no key. The row already shows the avatar. */
+/* „Für …" on the person's own row (#1574). The row already shows the avatar, so
+   the key's is hidden. A label wider than the row wraps inside its pill. */
 :root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-person > .live-vote__hotseat-btn {
-  grid-column: 2 / -1;
-  grid-row: 3;
-  justify-self: start;
-  margin-top: 6px;
+  max-width: 100%;
+  margin-left: auto;
+  overflow-wrap: anywhere;
 }
 :root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-person > .live-vote__hotseat-btn .live-person__avatar { display: none; }
 /* The list's count (#1574): people who have voted, heading the rows. */
@@ -4404,39 +4401,6 @@
   color: var(--ink-soft);
 }
 :root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-person.is-voted .live-person__state { color: var(--good); }
-:root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-person__dots {
-  display: flex;
-  grid-column: 3;
-  grid-row: 1 / 3;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 6px;
-  /* px, not %: a percentage resolves against this item's own `auto` track and
-     stacks the bubbles into a column (tisch.css records the measurement). */
-  max-width: 160px;
-}
-:root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-person__dot {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 2px solid var(--bubble-rim);
-}
-:root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-person__dot.is-done {
-  border-width: 1px;
-  background: radial-gradient(circle at 32% 28%, var(--bubble-hi) 0%, var(--bubble-1) 30%, var(--bubble-2) 70%, var(--bubble-3) 100%);
-}
-/* The check/hourglass inside each box is Klassisch-era markup the bubble does
-   not draw; the state line under the name says it in words. */
-:root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-person__dot .ti { display: none; }
-:root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-person__progress {
-  grid-column: 4;
-  grid-row: 1 / 3;
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--ink-soft);
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
 :root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-vote__guests {
   display: flex;
   align-items: center;
@@ -4512,10 +4476,6 @@
   color: var(--ink-soft);
 }
 @media (min-width: 1100px) {
-  :root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-person {
-    grid-template-columns: auto minmax(0, 1fr) auto 122px;
-  }
-  :root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-person__progress { display: block; }
   /* The roster left, the actions right — Der Tisch's T4.3 split and for the
      same reason: the WHOLE actions column moves, so nothing is placed against
      a row count that changes with who has voted. */
@@ -4535,59 +4495,17 @@
 }
 /* The roster at the lobby's detail width (#1719) — from 1280px, where
    styles.css lifts `.live-vote` out of the 900px reading measure. Der Tisch's
-   treatment, for its reason (tisch.css): rows of two once two 460px rows fit,
-   „Für …" inline between the text and the bubbles, and the count dropped only
-   where the row is too narrow to carry it. The count, the guests' note and
-   „Noch in der Tiefe" head or close the whole grid. */
+   treatment, for its reason (tisch.css): rows of two once two 460px rows fit.
+   The count, the guests' note and „Noch in der Tiefe" head or close the whole
+   grid. */
 @media (min-width: 1280px) {
   :root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean > .live-vote__people {
-    container: ocean-roster / inline-size;
     grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
   }
   :root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean > .live-vote__people > :not(.live-person) { grid-column: 1 / -1; }
-  /* The composition that is safe at ANY row width is the default (#1817) —
-     the boxes at the edge, no count, „Für …" whole on a line of its own — and
-     the inline key + count below only where a container query says the row is
-     wide. Der Tisch's twin, for its reason (tisch.css): with the inline key as
-     the default, a Safari that ignores `@container` but flows two-up starved
-     the key's track to a few px (measured in WebKit: 43px, three lines). */
-  :root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-vote__people > .live-person {
-    grid-template-columns: auto auto minmax(0, 1fr) auto;
-  }
-  :root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-person > .live-person__name { grid-column: 2 / 4; }
-  :root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-person > .live-vote__hotseat-btn {
-    grid-column: 2 / -1;
-    grid-row: 3;
-    margin-top: 6px;
-    white-space: nowrap;
-  }
-  :root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-person > .live-person__dots { grid-column: 4; }
-  :root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-person > .live-person__progress { display: none; }
   /* Der Tisch's `2 / span 2`, for its reason: a two-row roster is shorter than
      the panel, which on row 2 alone holds „Jetzt abstimmen" below its foot. */
   :root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote.live-vote--ocean > .live-vote__panel { grid-row: 2 / span 2; }
-}
-/* One wide row: „Für …" inline between the text and the bubbles, the count
-   beside them. 930 = two 460px tracks and the 10px gap, where the rows turn
-   two-up; 700 is the narrowest one-up row that still leaves the key's track
-   ~160px with the bubbles at their cap and the count (tisch.css has the sum). */
-@container ocean-roster (min-width: 700px) and (max-width: 929.98px) {
-  :root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-vote__people > .live-person {
-    grid-template-columns: auto auto minmax(0, 1fr) auto 122px;
-  }
-  :root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-person > .live-vote__hotseat-btn {
-    grid-column: 3;
-    grid-row: 2;
-    min-width: 0;
-    max-width: 100%;
-    margin-top: 0;
-    white-space: normal;
-    text-align: center;
-  }
-  :root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean .live-person > .live-person__progress {
-    display: block;
-    grid-column: 5;
-  }
 }
 
 /* ===== #1216 — Leer, jung und Fehler: empty, young and error states ===== */
@@ -5340,36 +5258,23 @@
   line-height: 1.55;
 }
 
-/* ===== #1221 O10.1 — „Abtauchen": the Muschel opens, the drawn games sink ===== */
+/* ===== #1221 O10.1 — „Abtauchen": the Muschel opens on the press ===== */
 /* Sheet: docs/design/ocean/Ocean-O10-Motion.dc.html, O10.1 and the rules in
    O10.4 — 900ms at most, once, cubic-bezier(.2,.8,.3,1), no overshoot, no
    loop, and the rest of the screen still.
 
-   Two halves on the two screens the draw crosses, the shape Der Tisch's T10.2
-   set (#1200), because the draw is one request between them and neither may
-   wait on the other (#1122):
+   views-session-ocean.js's oceanDive() puts `.is-diving` on the Muschel for a
+   press that passed the draw's guards, and the shell swings open about its hinge
+   — the top edge, where its sand rays fan from — from 16° tipped toward the
+   reader to flat, 420ms. O10.1's lid turns -16° in the plane about ITS lower
+   edge; this Muschel is drawn as the open base alone, so the same 16° goes round
+   the hinge it has. The draw never waits for it (#1122).
 
-   1. The press. views-session-ocean.js's oceanDive() puts `.is-diving` on the
-      Muschel for a press that passed the draw's guards, and the shell swings
-      open about its hinge — the top edge, where its sand rays fan from — from
-      16° tipped toward the reader to flat, 420ms. O10.1's lid turns -16° in the
-      plane about ITS lower edge; this Muschel is drawn as the open base alone,
-      so the same 16° goes round the hinge it has.
-   2. The arrival. The one lobby render that comes straight from the draw
-      carries `data-dealt` (views-session-live.js), and each person's bubbles —
-      one per drawn game — sink into place from above, 520ms each, staggered
-      0 / 120 / 240ms by position and capped at the third: 240 + 520 = 760ms.
-      Every row sinks together, since each row's bubbles are the same games.
-
-   Neither has an end frame: both land on the element's own rest, which is the
-   Endbild reduced motion shows at once — outside the gate nothing here exists.
-   The sink fills `backwards` only (a later bubble waits hidden through its
-   delay); a forwards fill would hold `matrix(1,0,0,1,0,0)` on every bubble for
-   good, which looks the same and is not the resting screen.
-   Both elements are aria-hidden or pure picture; every name, state and button
-   paints finished, so nothing is learnt from the motion. Drop this section and
-   the classes are inert. The pearls O10.1 lets rise are decoration and belong
-   to the ambient bubbles, not to this ritual. */
+   No end frame: it lands on the element's own rest, which is the Endbild reduced
+   motion shows at once. Drop this section and the class is inert. The sheet's
+   second half, the drawn games sinking into place in the lobby, went with the
+   per-game bubbles it moved (#1916). The pearls O10.1 lets rise are decoration
+   and belong to the ambient bubbles, not to this ritual. */
 @media (prefers-reduced-motion: no-preference) {
   :root[data-design="ocean"]:not([data-scheme="dark"]) .ocean-muschel.is-diving .setup-panel {
     transform-origin: 50% 0;
@@ -5377,14 +5282,6 @@
   }
   @keyframes ocean-shell-open {
     from { transform: perspective(1200px) rotateX(16deg); }
-  }
-  :root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean[data-dealt] .live-person__dot {
-    animation: ocean-sink 520ms cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--sink-i, 0) * 120ms) backwards;
-  }
-  :root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean[data-dealt] .live-person__dot:nth-child(2) { --sink-i: 1; }
-  :root[data-design="ocean"]:not([data-scheme="dark"]) .live-vote--ocean[data-dealt] .live-person__dot:nth-child(n + 3) { --sink-i: 2; }
-  @keyframes ocean-sink {
-    from { transform: translateY(-28px) scale(1.12); opacity: 0; }
   }
 }
 

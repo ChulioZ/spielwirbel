@@ -86,8 +86,7 @@ function composeOceanSetup(form) {
    that got past the draw's guards — the caller only reaches this after them, so
    a refused draw never opens it. Like Der Tisch's pot turn it is feedback on the
    press, never a wait (#1122): the lobby replaces the screen as soon as the draw
-   returns, mid-motion if need be, and sinks the drawn games into place there
-   (`data-dealt`, the other half). Removed and re-added so a second press after a
+   returns, mid-motion if need be. Removed and re-added so a second press after a
    failed draw opens it again. The motion is ocean.css's; without it the class
    is inert and the screen is exactly what it was. */
 function oceanDive(form) {

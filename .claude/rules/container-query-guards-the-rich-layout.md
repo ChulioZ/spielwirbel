@@ -2,10 +2,14 @@
 paths:
   - "public/styles.css"
   - "public/css/**"
-  - "test/support/live-roster.js"
+  - "test/lobby-person-rows.test.js"
 ---
 
 # A container query must switch ON the fragile layout, never switch it OFF
+
+> **The worked example is HISTORY since #1916**: those two rows wrap now and ask
+> no container, so `tisch-roster` and `ocean-roster` are gone. The rule is live in
+> Das Programmheft's lobby (`ph-roster`), written in the shape below.
 
 The live-vote roster in Der Tisch and Ocean (#1719) made its richer row the
 DEFAULT at ≥1280px — „Für …" inline in the row's only flexible track, beside
@@ -36,8 +40,10 @@ unsupported query then lands on the safe layout instead of the broken one.
 
 The inverse shape looks equivalent while every query matches, so nothing in
 Chromium can tell them apart; force the query off (`containerType = 'normal'`)
-as the control. `test/support/live-roster.js` pins the default.
+as the control. **Before writing one, ask whether a wrapping row removes the
+question** (`.claude/rules/flex-1-zero-basis-never-wraps.md`): with a real basis on
+the text block, the row picks its own shape at every width.
 
 **Related:** `.claude/rules/card-tracks-are-a-fraction-of-a-fraction.md` (why
-the roster uses a container, not a viewport query),
+the roster asked a container, not a viewport query),
 `.claude/skills/browser-verification/browser-pane-is-chromium-only.md` (the probe).

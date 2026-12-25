@@ -5767,13 +5767,17 @@
   gap: 0;
   margin: 0;
 }
+/* The row (#1916): avatar, then the name over its state as ONE block, then „Für …"
+   at the right edge. It wraps, so where the three do not fit the key takes a line
+   of its own with its whole label.
+
+   The block's basis is what makes that happen: `flex: 1` would be a basis of 0,
+   which always „fits", so the row would never wrap and the name would be squeezed
+   to nothing instead (.claude/rules/flex-1-zero-basis-never-wraps.md). */
 :root[data-design="programmheft"] .live-vote--ph .live-person {
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) auto;
-  grid-template-areas: "ava name key" "ava state key";
-  align-items: center;
+  flex-wrap: wrap;
   align-content: center;
-  gap: 2px var(--space-3);
+  gap: 6px var(--space-3);
   min-height: 60px;
   padding: 6px 0;
   background: none;
@@ -5785,8 +5789,13 @@
   background: none;
   border-bottom: 1px dotted var(--hair);
 }
+:root[data-design="programmheft"] .live-vote--ph .live-person__who {
+  display: grid;
+  flex: 1 1 11rem;
+  min-width: 0;
+  row-gap: 2px;
+}
 :root[data-design="programmheft"] .live-vote--ph .live-person__avatar {
-  grid-area: ava;
   width: 36px;
   height: 36px;
   border-radius: 0;
@@ -5795,15 +5804,12 @@
   font-weight: 700;
 }
 :root[data-design="programmheft"] .live-vote--ph .live-person__name {
-  grid-area: name;
-  align-self: end;
   font-size: 17px;
   font-weight: 700;
   overflow-wrap: anywhere;
 }
 :root[data-design="programmheft"] .live-vote--ph .live-person__state {
-  grid-area: state;
-  align-self: start;
+  justify-self: start;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -5816,7 +5822,9 @@
 /* „Für Lea": the key target, an outlined box — never filled, so the one black
    button on the screen stays the leading one. */
 :root[data-design="programmheft"] .live-vote--ph .live-person > .live-vote__hotseat-btn {
-  grid-area: key;
+  max-width: 100%;
+  margin-left: auto;
+  overflow-wrap: anywhere;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -6020,21 +6028,22 @@
   }
   :root[data-design="programmheft"] .ph-lobby__words { font-size: 14px; }
   :root[data-design="programmheft"] .live-vote--ph .live-person {
-    grid-template-columns: 44px minmax(0, 1fr) auto auto;
-    grid-template-areas: "ava name state key";
     column-gap: var(--space-4);
     min-height: 64px;
   }
   :root[data-design="programmheft"] .live-vote--ph .live-person__avatar { width: 44px; height: 44px; font-size: 20px; }
   :root[data-design="programmheft"] .live-vote--ph .live-person__name {
-    align-self: center;
     font-family: var(--font-display);
     font-size: var(--display-5);
     font-weight: 400;
-    line-height: var(--leading-display);
+    /* Not the display leading: the state stands right under it (#1916), and at
+       that leading the two lines' glyphs touch. */
+    line-height: 1.15;
     text-transform: uppercase;
   }
-  :root[data-design="programmheft"] .live-vote--ph .live-person__state { align-self: center; font-size: 14px; }
+  :root[data-design="programmheft"] .live-vote--ph .live-person__who { row-gap: 4px; }
+  :root[data-design="programmheft"] .live-vote--ph .live-person__state { font-size: 14px; }
+  :root[data-design="programmheft"] .live-vote--ph .live-vote__people { container: ph-roster / inline-size; }
   :root[data-design="programmheft"] .live-vote--ph .live-vote__panel-title { font-size: var(--display-5); }
   :root[data-design="programmheft"] .live-vote--ph .live-vote__qr {
     grid-template-columns: minmax(0, 1fr);
@@ -6048,6 +6057,18 @@
   :root[data-design="programmheft"] .live-vote--ph .ph-qr__title::after { content: " ·"; }
   :root[data-design="programmheft"] .live-vote--ph .live-vote__share { min-height: 52px; }
   :root[data-design="programmheft"] .live-vote--ph .live-vote__actions .btn { min-height: 48px; padding: 0 16px; }
+}
+
+/* P4.5 draws the row as one line, the state at its right beside the key. Only
+   where the list is measured wide enough for it: under ~690px the Finnish key and
+   state leave the name too little room, so the stacked row above is the default
+   (.claude/rules/container-query-guards-the-rich-layout.md). */
+@container ph-roster (min-width: 720px) {
+  :root[data-design="programmheft"] .live-vote--ph .live-person__who {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-4);
+    align-items: center;
+  }
 }
 
 /* --- The pass-device blind (P6.6 at 390, P4.6 at 1440) ------------------- */

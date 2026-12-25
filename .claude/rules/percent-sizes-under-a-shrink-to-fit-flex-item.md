@@ -122,8 +122,8 @@ width rather than failing.
 .live-person__dots { display: flex; flex-wrap: wrap; max-width: 40%; }  /* WRONG */
 ```
 
-Measured on #1192 at 1440px: the third track came out **102px** (three 30px
-boxes and two gaps, correct) while `max-width: 40%` resolved to **41px** — so
+(Those boxes are gone since #1916; the trap is not.) Measured on #1192 at
+1440px: the third track came out **102px** (three 30px boxes and two gaps, correct) while `max-width: 40%` resolved to **41px** — so
 the flex line wrapped, the boxes stacked **vertically**, and every row went from
 78px to **132px**. Nothing was missing and nothing errored: a vertical strip of
 status boxes reads as a deliberate meter, which is the same "plausible wrong

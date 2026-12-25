@@ -196,22 +196,14 @@ test('every rule in the #1214 section is gated on Ocean\'s light scheme', () => 
   assert.deepEqual(ungated, []);
 });
 
-test('from 1280px the roster flows into rows of two, and a row keeps the key inline and the name its room', () => {
+test('from 1280px the roster flows into rows of two beside the panel', () => {
   const G = ':root[data-design="ocean"]:not([data-scheme="dark"])';
   const L = `${G} .live-vote--ocean`;
   assertRosterReflow(OCEAN, {
-    container: 'ocean-roster',
     sel: {
       roster: `${L} > .live-vote__people`,
       people: `${L} .live-vote__people`,
       split: `${L}:has(.live-vote__panel)`,
-      row: `${L} .live-vote__people > .live-person`,
-      rowBase: `${L} .live-person`,
-      progress: `${L} .live-person > .live-person__progress`,
-      key: `${L} .live-person > .live-vote__hotseat-btn`,
-      name: `${L} .live-person > .live-person__name`,
-      avatar: `${L} .live-person .live-person__avatar`,
-      dots: `${L} .live-person__dots`,
       panel: `${G} .live-vote.live-vote--ocean > .live-vote__panel`,
     },
   });

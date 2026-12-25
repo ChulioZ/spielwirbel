@@ -1,14 +1,10 @@
 'use strict';
 
-/* Der Tisch's motion ritual 2 (#1200, T10.2): „Loswirbeln" — the pot turns once
- * on the press, and the lobby it opens deals the drawn games out.
- *
- * Two gates, both one-shots. The turn must fire only on a press that got past
- * the draw's own guards (an empty seat list or an empty pot refuses the draw,
- * and a pot that turns for a refusal lies). The deal must fire only on the one
- * lobby render that comes straight from the draw: never on a cold load, on a
- * language switch (`currentView`) or on the poll's re-render — the lobby is
- * re-rendered constantly, and a deal on every re-render would be a pulse.
+/* Der Tisch's motion ritual 2 (#1200, T10.2): „Loswirbeln" turns the pot once on
+ * the press. It fires only on a press that got past the draw's own guards: an
+ * empty seat list or an empty pot refuses the draw, and a pot that turns for a
+ * refusal lies. (The ritual's other half dealt a box per drawn game out onto each
+ * person's row; it went with the boxes, #1916.)
  *
  * The motion itself is judged from a recording; the CSS half pins the shared
  * contract (Tisch only, inside the motion gate, ≤ 900ms, no `infinite`, no end
@@ -53,14 +49,13 @@ async function setup(t, design, games) {
   return { dom, lobbyCalls, go: dom.app.querySelector('#go') };
 }
 
-test('a draw turns the pot and opens the lobby dealt — under Der Tisch only', async (t) => {
+test('a draw turns the pot and opens the lobby — under Der Tisch only', async (t) => {
   const { go, lobbyCalls } = await setup(t, 'tisch');
   assert.equal(go.classList.contains('is-whirling'), false, 'nothing turns before the press');
   go.click();
   assert.equal(go.classList.contains('is-whirling'), true, 'the press turns the pot');
   await flush();
   assert.equal(lobbyCalls.length, 1, 'the lobby opens as soon as the draw returns — never held for the turn');
-  assert.equal(lobbyCalls[0][3], true, 'and it is told this is the arrival from the draw');
 });
 
 test('a refused draw does not turn', async (t) => {
@@ -75,41 +70,12 @@ test('a refused draw does not turn', async (t) => {
   assert.equal(lobbyCalls.length, 0);
 });
 
-test('Klassisch neither turns nor deals', async (t) => {
+test('Klassisch does not turn', async (t) => {
   const { go, lobbyCalls } = await setup(t, 'klassisch');
   go.click();
   await flush();
   assert.equal(go.classList.contains('is-whirling'), false);
-  assert.equal(lobbyCalls[0][3], false);
-});
-
-async function lobby(t, design, dealt) {
-  const dom = loadApp({ locale: 'de' });
-  t.after(() => dom.close());
-  dom.set('api', async () => roundFixture());
-  dom.set('isLoggedIn', () => true);
-  dom.set('currentUserId', () => ME);
-  dom.call('applyDesign', design);
-  await dom.call('showSessionLobby', roundFixture(), sessionFixture(), false, dealt);
-  return dom;
-}
-const dealtRoot = (dom) => dom.app.querySelector('.live-vote[data-dealt]');
-
-test('the lobby is dealt only on the arrival from the draw', async (t) => {
-  const fresh = await lobby(t, 'tisch', true);
-  assert.ok(dealtRoot(fresh), 'straight from „Loswirbeln": dealt');
-  assert.equal(fresh.app.querySelectorAll('.live-vote[data-dealt] .live-person__dot').length, 4,
-    'two people, two drawn games each — the boxes the deal lays out');
-
-  // A language switch re-renders through currentView: not a draw.
-  await fresh.run('currentView()');
-  assert.equal(dealtRoot(fresh), null, 'a re-render must not deal again');
-
-  const cold = await lobby(t, 'tisch', undefined);
-  assert.equal(dealtRoot(cold), null, 'a cold load (router, ticket, poll) is not dealt');
-
-  const klassisch = await lobby(t, 'klassisch', true);
-  assert.equal(dealtRoot(klassisch), null, 'Klassisch never carries the attribute');
+  assert.equal(lobbyCalls.length, 1);
 });
 
 /* ---------------------------------------------------------- the CSS contract */
@@ -134,8 +100,6 @@ function keyframes(name) {
 
 for (const [name, selector, timing] of [
   ['tisch-pot-turn', ':root[data-design="tisch"] .setup-bar .btn.is-whirling .ti-tornado', /tisch-pot-turn 900ms /],
-  ['tisch-deal', ':root[data-design="tisch"] .live-vote[data-dealt] .live-person__dot',
-    /tisch-deal 380ms [^;]*calc\(var\(--deal-i, 0\) \* 120ms\)/],
 ]) {
   test(`${name}: Tisch only, inside the motion gate, ≤ 900ms, no end frame`, () => {
     const users = rulesOf(TISCH_CSS).filter(([, b]) => new RegExp(`animation[-a-z]*:[^;]*${name}`).test(b));
@@ -154,11 +118,3 @@ for (const [name, selector, timing] of [
     assert.doesNotMatch(frames, /(^|[\s}])(to|100%)\s*\{/, 'no end frame: it ends on the rest state');
   });
 }
-
-test('the deal stagger is capped so the last box lands by 900ms', () => {
-  const caps = motionRules.filter(([s]) => /\.live-person__dot:nth-child/.test(s));
-  const steps = caps.map(([, b]) => Number(/--deal-i:\s*(\d+)/.exec(b)[1]));
-  assert.deepEqual(steps, [1, 2, 3, 4]);
-  assert.ok(caps.some(([s]) => /nth-child\(n \+ 5\)/.test(s)), 'the fifth and every later box share the last step');
-  assert.ok(380 + Math.max(...steps) * 120 <= 900);
-});

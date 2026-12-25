@@ -11686,6 +11686,9 @@ kbd {
   font-size: var(--text-sm);
 }
 .live-person__avatar--sm { width: 24px; height: 24px; font-size: var(--text-xs); }
+/* The name and its state as one block (#1916), so a design can lay the pair out
+   as a unit. Klassisch keeps both as items of the row itself. */
+.live-person__who { display: contents; }
 .live-person__name {
   flex: 1;
   min-width: 0;
@@ -11763,7 +11766,7 @@ kbd {
    design would put the registry in the render path of a screen that has no
    business knowing which design is worn.
 
-   The five below are new content, so Klassisch hides them outright. The panel
+   The four below are new content, so Klassisch hides them outright. The panel
    is NOT new content — it only groups children Klassisch already laid out — so
    instead of hiding it, it reproduces the column those children came out of:
    the same direction, the same 12px between them, and the same 12px above the
@@ -11781,8 +11784,6 @@ kbd {
    somebody forgot to move, and is exactly what a later tidy-up would move or
    drop. Both readers are inside `.live-vote`, and custom properties inherit. */
 .live-vote { --live-actions-gap: 12px; }
-.live-person__dots,
-.live-person__progress,
 .live-vote__count,
 .live-vote__guests,
 .live-vote__panel-head,
@@ -11986,7 +11987,7 @@ kbd {
    gives way with an ellipsis rather than pushing „✓ abgestimmt" onto a second
    line at 320px. */
 :root[data-design="klassisch"] .live-person:has(> .live-vote__hotseat-btn) { flex-wrap: wrap; row-gap: 8px; }
-:root[data-design="klassisch"] .live-person:has(> .live-vote__hotseat-btn) > .live-person__name { flex: 1 1 8em; }
+:root[data-design="klassisch"] .live-person:has(> .live-vote__hotseat-btn) .live-person__name { flex: 1 1 8em; }
 /* Shrinks and wraps its own label rather than overflowing the row: a member name
    has no length cap, and the Finnish label is twice the German one. */
 :root[data-design="klassisch"] .live-person > .live-vote__hotseat-btn {
