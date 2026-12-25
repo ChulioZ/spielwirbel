@@ -134,6 +134,23 @@ module.exports = function oauthContract(repo) {
     assert.equal(await there('Grant', young), true, 'a grant whose code is not issued yet');
   });
 
+  test('oauth: the purge keeps only the newest never-connected clients, and every connected one', async () => {
+    const a = await account();
+    const ids = [];
+    for (const day of ['01', '02', '03', '04']) {
+      const id = `c-${uniq()}`;
+      await repo.putOauthRecord({ kind: 'Client', id, clientId: id, data: { payload: {} }, createdAt: `2027-01-${day}T00:00:00.000Z` });
+      ids.push(id);
+    }
+    await grant(a, { createdAt: at, clientId: ids[0] });
+    await repo.purgeOauthRecords({
+      now: at, idleBefore: '2026-01-01T00:00:00.000Z', clientsBefore: '2026-01-01T00:00:00.000Z', keepUnused: 2,
+    });
+    const left = [];
+    for (const id of ids) left.push((await repo.getOauthRecord('Client', id)) !== null);
+    assert.deepEqual(left, [true, false, true, true], 'the connected one and the two newest');
+  });
+
   test('oauth: export names the apps without ids or hashes, and erasure removes everything', async () => {
     const a = await account();
     const g = await grant(a);

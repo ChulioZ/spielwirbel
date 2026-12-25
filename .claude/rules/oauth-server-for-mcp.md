@@ -21,8 +21,15 @@ paths:
 - **Revoking deletes the grant AND its tokens; `verifyMcpToken` still re-reads the
   grant.** That read covers a refresh in flight during the disconnect, which can
   write a fresh token after the deletion. Don't drop it as redundant.
-- **Registration is rebuilt, routes are an allowlist.** Never pass a client's
-  metadata or an unknown path on to the library.
+- **Registration is rebuilt; routes and authorize parameters are allowlists.**
+  Never pass a client's metadata, an unknown path or parameter on to the library.
+- **`/oauth/authorize` never redirects off this site itself.** The library sends
+  request errors to the redirect address, and anyone may register one: a link to
+  us became a link to any website. `build()` turns every such answer into
+  `/connect/expired`; only a decision on the consent screen leaves.
+- **Open registration is bounded by the sweep** (`UNUSED_CLIENT_MAX`), oldest
+  first, not by refusing: a refusal would let one flood lock everybody out.
+- **DPoP is off** because `/mcp` checks no proof. Turn on both or neither.
 - **The app's own name is hostile text.** It is stripped of control and bidi
   characters, and shown next to the redirect host, the part a stranger can't fake.
 - **`write` is the account holder's tick, not the client's ask.** A client that

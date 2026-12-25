@@ -183,9 +183,8 @@ test('a wrong or missing PKCE verifier gets no token', async () => {
 test('authorize insists on PKCE with S256', async () => {
   const c = await makeClient();
   for (const params of [{ code_challenge: undefined, code_challenge_method: undefined }, { code_challenge_method: 'plain' }]) {
-    const { uid, res } = await begin(c, { params });
-    assert.equal(uid, null, JSON.stringify(params));
-    assert.equal(new URL(res.headers.location).searchParams.get('error'), 'invalid_request');
+    const { res } = await begin(c, { params });
+    assert.equal(res.headers.location, '/connect/expired', JSON.stringify(params));
   }
 });
 
@@ -276,9 +275,8 @@ test('a token that outlived its grant opens nothing', async () => {
 
 test('a request for another resource is refused at authorize and at token', async () => {
   const c = await makeClient();
-  const { uid, res } = await begin(c, { params: { resource: 'https://other.example/mcp' } });
-  assert.equal(uid, null);
-  assert.equal(new URL(res.headers.location).searchParams.get('error'), 'invalid_target');
+  const { res } = await begin(c, { params: { resource: 'https://other.example/mcp' } });
+  assert.equal(res.headers.location, '/connect/expired');
   const { client, tokens } = await connect(await makeUser(), { client: c });
   const other = await tokenCall({ grant_type: 'refresh_token', refresh_token: tokens.refresh_token, client_id: client.client_id, resource: 'https://other.example/mcp' });
   assert.equal(other.body.error, 'invalid_target');
@@ -344,7 +342,8 @@ test('the same browser is asked again, for whoever is signed in then', async () 
 
 test('redirect addresses: https or this machine only, and matched exactly', async () => {
   for (const ok of ['https://claude.ai/api/mcp/auth_callback', 'http://localhost:1/cb', 'http://127.0.0.1/cb']) assert.equal(redirectUriOk(ok), true, ok);
-  for (const bad of ['http://evil.example/cb', 'http://localhost.evil.example/cb', 'javascript:alert(1)', 'myapp://cb', 'https://a.example/#x', 'https://u:p@a.example/', 'nope', 'http://0.0.0.0/cb']) {
+  for (const bad of ['http://evil.example/cb', 'http://localhost.evil.example/cb', 'javascript:alert(1)', 'myapp://cb', 'https://a.example/#x', 'https://u:p@a.example/', 'nope', 'http://0.0.0.0/cb',
+    ' https://a.example/', 'https://a.example/\n', 'https://a.example/cb\r\nX: 1', 'https://claude.ai\\@evil.example/', 'https://\u0430pple.com/']) {
     assert.equal(redirectUriOk(bad), false, bad);
     assert.equal((await register({ redirect_uris: [CALLBACK, bad] })).status, 400, bad);
   }
@@ -354,6 +353,67 @@ test('redirect addresses: https or this machine only, and matched exactly', asyn
     const { res } = await begin(c, { params: { redirect_uri } });
     assert.equal(res.headers.location, '/connect/expired', 'never sent to the address it named');
   }
+});
+
+// Registration is open to anyone, so an automatic redirect to a registered
+// address would make a link to this site a link to any site.
+test('no authorization link leaves this site before the account holder decided', async () => {
+  const evil = 'https://evil.example/phish';
+  const c = await makeClient({ redirect_uris: [evil] });
+  for (const params of [
+    { response_type: 'token' }, { code_challenge: undefined }, { resource: 'https://other.example/' },
+    { prompt: 'none' }, { prompt: 'nonsense' }, { response_mode: 'form_post', response_type: 'token' },
+    { response_mode: 'fragment', prompt: 'none' }, { request: 'a.b.c' }, { request_uri: evil }, { registration: '{}' },
+    { max_age: 0 }, { id_token_hint: 'x' },
+  ]) {
+    const { res } = await begin(c, { params: { redirect_uri: evil, ...params } });
+    const what = JSON.stringify(params);
+    assert.match(res.headers.location || '', /^\/connect\//, what);
+    assert.ok(!res.text.includes('evil.example'), what);
+  }
+});
+
+test('no other spelling of the authorize path escapes that', async () => {
+  const evil = 'https://evil.example/phish';
+  const c = await makeClient({ redirect_uris: [evil] });
+  const query = `?response_type=token&client_id=${c.client_id}&redirect_uri=${encodeURIComponent(evil)}`;
+  for (const path of ['/OAUTH/authorize', '/oauth/Authorize', '/oauth/authorize/', '/oauth/%61uthorize', '//oauth/authorize', '/oauth//authorize']) {
+    const res = await request(app).get(path + query);
+    assert.ok(!String(res.headers.location).startsWith('https://evil'), `${path} -> ${res.headers.location}`);
+  }
+});
+
+test('an answer always goes back in the query, whatever mode was asked for', async () => {
+  const user = await makeUser();
+  const { cb, res } = await connect(user, { params: { response_mode: 'form_post' } });
+  assert.ok(cb.searchParams.get('code'));
+  assert.equal(res.status, 200);
+});
+
+test('an oversized authorization request is not stored', async () => {
+  const c = await makeClient();
+  assert.equal((await begin(c, { params: { state: 'x'.repeat(5000) } })).res.headers.location, '/connect/expired');
+  assert.ok((await begin(c, { params: { state: 'x'.repeat(2000) } })).uid);
+});
+
+// /mcp takes plain Bearer tokens, so a token bound to a key would lose its
+// binding there; and nothing may arrive by a pushed request.
+test('DPoP and pushed requests are off', async () => {
+  const user = await makeUser();
+  const c = await makeClient();
+  const { verifier, challenge } = pkce();
+  const { agent, uid } = await begin(c, { challenge });
+  const code = (await finish(agent, uid, user, { approve: true })).searchParams.get('code');
+  const { privateKey, publicKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const input = `${b64({ typ: 'dpop+jwt', alg: 'ES256', jwk: publicKey.export({ format: 'jwk' }) })}.${b64({
+    jti: 'proof', htm: 'POST', htu: `${BASE}/oauth/token`, iat: Math.floor(Date.now() / 1000),
+  })}`;
+  const proof = `${input}.${crypto.sign('sha256', Buffer.from(input), { key: privateKey, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
+  const res = await request(app).post('/oauth/token').set('Host', 'play.example.test').set('DPoP', proof).type('form').send({
+    grant_type: 'authorization_code', code, code_verifier: verifier, client_id: c.client_id, redirect_uri: CALLBACK,
+  });
+  assert.equal(res.body.token_type, 'Bearer', JSON.stringify(res.body));
 });
 
 test('an unknown client or a dead request lands on our own page', async () => {
